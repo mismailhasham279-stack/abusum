@@ -2,9 +2,8 @@
 import { QRCodeSVG } from "qrcode.react";
 import { QrCode, Printer } from "lucide-react";
 
-// Deploy ke baad yahan apni LIVE website ka link likho,
-// jaise: https://abusum-chai-coffee.vercel.app
-const SITE_URL = "http://localhost:3000";
+// LIVE website ka link — QR code isi ko kholta hai (Cloudflare Pages demo link)
+const SITE_URL = "https://abusum.pages.dev";
 
 const TABLES = [1, 2, 3, 4, 5, 6, 7, 8];
 
@@ -41,8 +40,7 @@ export default function TablesPage() {
           ))}
         </div>
         <p className="mt-8 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-          Note: abhi QR code localhost ka link kholta hai. Deploy ke baad upar SITE_URL me
-          apni live website ka link likhna — phir QR code asal website kholega.
+          QR code live website kholta hai — customer scan kare to usi table ka menu khul jata hai.
         </p>
       </main>
     </div>
