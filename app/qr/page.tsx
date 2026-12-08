@@ -3,7 +3,7 @@ import { QRCodeSVG } from "qrcode.react";
 import { QrCode, Printer } from "lucide-react";
 
 // LIVE website ka link — QR code isi ko kholta hai (Cloudflare Pages demo link)
-const SITE_URL = "https://abusum.pages.dev";
+const SITE_URL = "https://abusum.vercel.app";
 
 const TABLES = [1, 2, 3, 4, 5, 6, 7, 8];
 
