@@ -2,6 +2,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
+import { clearStoredOrderId, createOrder, storeOrderId } from "../../lib/supabase-orders";
 import {
   Coffee,
   ShoppingCart,
@@ -77,13 +78,13 @@ const MENU = [
   { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
   { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
   { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
+  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
   { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
   { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
   { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
@@ -116,6 +117,7 @@ function resetOrderState() {
   try {
     // Order place ho gaya — cart ka snapshot "placed order" me save karo, phir cart khaali karo
     // (Kitchen / Track / Payment / Counter ab placed order parhte hain — menu/cart phir se khaali dikhenge)
+    clearStoredOrderId(); // Naya order — purani Supabase order id hatao
     const rawCart = localStorage.getItem("abusum_cart");
     if (rawCart) localStorage.setItem("abusum_placed_order", rawCart);
     localStorage.removeItem("abusum_cart");
@@ -137,6 +139,46 @@ function saveOrderMeta(mode: OrderMode, customer: Customer) {
     localStorage.setItem("abusum_customer", JSON.stringify(customer));
   } catch {
     // localStorage na chale to bhi order chalta rahe
+  }
+}
+
+// ---- Order Supabase me bhi bhejo — doosre device ki kitchen me bhi aaye ----
+// localStorage likhne ke BAAD call karo (resetOrderState ke baad) — placed order
+// wahan se parha jata hai. Fire-and-forget: Supabase na ho ya fail ho to
+// localStorage order hi kaafi hai, customer ko kuch nahi rukta.
+async function pushOrderToSupabase(mode: OrderMode, customer: Customer, table: number): Promise<void> {
+  try {
+    const raw = localStorage.getItem("abusum_placed_order");
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || parsed.length === 0) return;
+    const items = parsed
+      .map((s: any) => ({
+        name: String(s.name || ""),
+        qty: Number(s.qty) || 1,
+        price: Number(s.price) || 0,
+        img: typeof s.img === "string" ? s.img : undefined,
+      }))
+      .filter((it: { name: string }) => it.name);
+    if (items.length === 0) return;
+    const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const row = await createOrder({
+      tableNumber: mode === "dine-in" ? table : null,
+      mode,
+      customerName: customer.name || null,
+      customerPhone: customer.phone || null,
+      deliveryAddress:
+        mode === "delivery"
+          ? [customer.address, customer.area].filter(Boolean).join(", ") || null
+          : null,
+      items,
+      total,
+      pickupTime: mode === "takeaway" ? customer.pickupTime || null : null,
+      orderCode: "A" + String(Date.now()).slice(-4),
+    });
+    if (row) storeOrderId(row.id);
+  } catch {
+    // Supabase na chale to localStorage order hi kaafi hai
   }
 }
 
@@ -262,6 +304,7 @@ function CartContent() {
   const proceedToTrack = () => {
     saveOrderMeta("dine-in", EMPTY_CUSTOMER);
     resetOrderState();
+    void pushOrderToSupabase("dine-in", EMPTY_CUSTOMER, table);
     router.push(`/track?table=${table}&mode=dine-in`);
   };
 
@@ -313,6 +356,7 @@ function CartContent() {
   const goToPayment = () => {
     saveOrderMeta(mode, customer);
     resetOrderState();
+    void pushOrderToSupabase(mode, customer, table);
     router.push(`/payment?mode=${mode}`);
   };
 
@@ -681,6 +725,7 @@ function CartContent() {
                     // Takeaway chuno — table nahi, seedha payment (mode save karo)
                     saveOrderMeta("takeaway", customer);
                     resetOrderState();
+                    void pushOrderToSupabase("takeaway", customer, table);
                     router.push(`/payment?mode=takeaway`);
                   }}
                   className="mt-3 w-full rounded-full bg-gray-100 px-4 py-3 font-bold text-gray-700 hover:bg-gray-200"
@@ -706,6 +751,7 @@ function CartContent() {
                     // Takeaway chuno — table nahi, seedha payment (mode save karo)
                     saveOrderMeta("takeaway", customer);
                     resetOrderState();
+                    void pushOrderToSupabase("takeaway", customer, table);
                     router.push(`/payment?mode=takeaway`);
                   }}
                   className="mt-5 w-full rounded-full bg-amber-800 px-6 py-3 font-bold text-white hover:bg-amber-900"

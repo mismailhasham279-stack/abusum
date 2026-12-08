@@ -4,6 +4,12 @@ import { useSearchParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { QRCodeSVG } from "qrcode.react";
 import {
+  fetchOrderById,
+  findCurrentOrderId,
+  updateOrderPayment,
+  updateOrderStatus,
+} from "../../lib/supabase-orders";
+import {
   Coffee,
   Receipt,
   ArrowLeft,
@@ -35,13 +41,13 @@ const DISH_IMG: Record<string, string> = {
   "Cutting Chai": "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg",
   "Doodh Patti": "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp",
   "Adrak Chai": "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg",
-  "Elaichi Chai": "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg",
+  "Elaichi Chai": "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg",
   "Kashmiri Chai": "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp",
   "Kulhad Chai": "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg",
   "Green Tea": "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp",
   "Filter Coffee": "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg",
   "Espresso": "https://zefiro-caffe.com/images/coffee/espresso.jpg",
-  "Americano": "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png",
+  "Americano": "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png",
   "Cappuccino": "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg",
   "Latte": "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg",
   "Mocha": "https://azulnube.web.app/images/products/cappuccino.jpg",
@@ -249,6 +255,17 @@ function PaymentContent() {
     } catch {
       // history na ho to kuch nahi
     }
+    // Supabase row bhi update karo — kitchen/counter/owner ko payment pata chale
+    void (async () => {
+      const id = await findCurrentOrderId();
+      if (!id) return;
+      await updateOrderPayment(id, methodLabel);
+      // Dine-in: serve ke baad pay — served order ko paid karo (serve se pehle paid NAHI)
+      if (isDineIn) {
+        const row = await fetchOrderById(id);
+        if (row && row.status === "served") await updateOrderStatus(id, "paid");
+      }
+    })();
     if (isOnline) {
       // QR se pay kiya — ab success screen + feedback form dikhao
       setPaymentDone(true);

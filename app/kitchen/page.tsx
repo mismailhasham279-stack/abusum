@@ -3,6 +3,15 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChefHat, Clock, Flame, Check, BellRing, Trash2, Volume2, VolumeX, Timer, AlertTriangle, Droplets, Sparkles, Receipt, LayoutDashboard } from "lucide-react";
 import ChatBox from "../../components/ChatBox";
+import {
+  fetchLatestActiveOrder,
+  fetchOrderById,
+  getDismissedOrderId,
+  markOrderDismissed,
+  subscribeToLiveOrders,
+  updateOrderStatus,
+  type SupabaseOrder,
+} from "../../lib/supabase-orders";
 
 // ---- Live order status — customer ki tracking page ke saath share hota hai ----
 // localStorage "abusum_order_status": "received" | "preparing" | "ready" | "served"
@@ -376,15 +385,15 @@ type NextAction = { label: string; color: string; icon: "flame" | "check" | "bel
 function nextAction(step: number, mode: OrderMode = "dine-in"): NextAction {
   if (step === 0) return { label: "Start Preparing", color: "bg-amber-800 hover:bg-amber-900", icon: "flame" };
   if (step === 1) {
-    // Delivery: "Give to Rider" tab dabao jab rider order le kar nikal raha ho —
+    // Delivery: "Rider Ko De Do" tab dabao jab rider order le kar nikal raha ho —
     // customer ko tab "Out for Delivery" dikhta hai.
-    if (mode === "delivery") return { label: "Give to Rider", color: "bg-blue-600 hover:bg-blue-700", icon: "check" };
-    return { label: "Ready", color: "bg-green-600 hover:bg-green-700", icon: "check" };
+    if (mode === "delivery") return { label: "Rider Ko De Do", color: "bg-blue-600 hover:bg-blue-700", icon: "check" };
+    return { label: "Ready Karo", color: "bg-green-600 hover:bg-green-700", icon: "check" };
   }
   if (step === 2) {
-    if (mode === "takeaway") return { label: "Picked Up", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
+    if (mode === "takeaway") return { label: "Picked Up — De Diya", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
     if (mode === "delivery") return { label: "Delivered", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
-    return { label: "Serve", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
+    return { label: "Serve Karo", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
   }
   if (mode === "takeaway") return { label: "Picked Up — Remove", color: "bg-gray-400 hover:bg-gray-500", icon: "trash" };
   if (mode === "delivery") return { label: "Delivered — Remove", color: "bg-gray-400 hover:bg-gray-500", icon: "trash" };
@@ -490,7 +499,7 @@ function OrderCard({
                   {customer.name} · {customer.phone}
                 </p>
               )}
-              <p className="text-sm text-gray-500">Pickup: in {customer?.pickupTime || "20"} min</p>
+              <p className="text-sm text-gray-500">Pickup: {customer?.pickupTime || "20"} min me</p>
             </>
           ) : mode === "delivery" ? (
             <>
@@ -539,10 +548,10 @@ function OrderCard({
         >
           <Timer className="h-6 w-6" />
           {countdownMs <= 0
-            ? "TIME UP — late!"
+            ? "TIME UP — late ho gaya!"
             : countdownMs < 60000
-              ? `${formatRemaining(countdownMs)} left — HURRY!`
-              : `${formatRemaining(countdownMs)} left`}
+              ? `${formatRemaining(countdownMs)} baki — JALDI KARO!`
+              : `${formatRemaining(countdownMs)} baki`}
         </div>
       )}
 
@@ -580,9 +589,9 @@ type ServiceType = "water" | "bill" | "clean";
 type ServiceRequest = { id: number; table: number; type: ServiceType; time: string };
 const SERVICE_KEY = "abusum_service_requests";
 const SERVICE_LABELS: Record<ServiceType, string> = {
-  water: "Water please",
-  bill: "Bill please",
-  clean: "Clean table",
+  water: "Pani chahiye",
+  bill: "Bill chahiye",
+  clean: "Table saaf karo",
 };
 
 function readServiceRequests(): ServiceRequest[] {
@@ -621,6 +630,13 @@ export default function KitchenPage() {
   // Live order ka station timer — "preparing" hote hi shuru, "ready" hote hi ruk jaye
   const livePrepStartRef = useRef<number | null>(null);
   const livePrepEndRef = useRef<number | null>(null);
+
+  // ---- Supabase live order — doosre device ka order bhi yahan dikhe ----
+  // Supabase connect na ho to sbOrderRef null rehta hai aur neeche localStorage hi chalta hai.
+  const sbOrderRef = useRef<SupabaseOrder | null>(null);
+  const prevSbRowIdRef = useRef<string>("");
+  // Serve + payment pata ho to aik dafa "paid" mark karo — dobara update mat bhejo
+  const paidMarkedRef = useRef<string>("");
 
   // ---- Awaz On/Off — naye order par beep + bolna (default On) ----
   const [soundOn, setSoundOn] = useState(true);
@@ -744,10 +760,10 @@ export default function KitchenPage() {
   const alertNewOrder = (table: number, mode: OrderMode) => {
     showToast(
       mode === "takeaway"
-        ? "New order — Takeaway"
+        ? "Naya order aaya — Takeaway"
         : mode === "delivery"
-          ? "New order — Delivery"
-          : `New order — Table ${table}`,
+          ? "Naya order aaya — Delivery"
+          : `Naya order aaya — Table ${table}`,
       "order"
     );
     if (!soundOnRef.current) return;
@@ -755,40 +771,131 @@ export default function KitchenPage() {
     speakOrder(table, mode);
   };
 
+  // ---- Supabase se live order suno — realtime + har 2 second poll (backup) ----
+  useEffect(() => {
+    let alive = true;
+    const sync = async () => {
+      // Jis row ko dekh rahe hain, pehle usi ko dobara parho
+      if (sbOrderRef.current) {
+        const cur = await fetchOrderById(sbOrderRef.current.id);
+        if (!alive) return;
+        if (cur) {
+          if (cur.status === "paid") {
+            // Order poora + paid — live screen khaali karo
+            clearLiveOrder();
+            return;
+          }
+          sbOrderRef.current = cur;
+          return;
+        }
+        // Fetch fail hua (network) — purani row hi rehne do
+        return;
+      }
+      const latest = await fetchLatestActiveOrder();
+      if (!alive) return;
+      if (latest && latest.id !== getDismissedOrderId()) {
+        sbOrderRef.current = latest;
+      } else {
+        sbOrderRef.current = null;
+      }
+    };
+    sync();
+    const unsub = subscribeToLiveOrders(() => {
+      sync();
+    });
+    const poll = setInterval(sync, 2000);
+    return () => {
+      alive = false;
+      unsub();
+      clearInterval(poll);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // ---- Live order + status har 2 second me dobara parho (poll) ----
   useEffect(() => {
     const refresh = () => {
       try {
-        const items = readCartItems();
-        setLiveItems(items);
-        setLiveTable(readTable());
-        setLiveMode(readMode());
-        setLiveCustomer(readCustomer());
-        let status = readStatus();
-        // Cart me order hai aur status abhi tak nahi bana — to "received" se shuru karo
-        if (items && items.length > 0 && !status) {
-          status = "received";
-          localStorage.setItem(STATUS_KEY, status);
-        }
-        setLiveStatus(status);
-        // Customer ne order cancel kiya? (tracking page se "cancelled" flag)
+        const row = sbOrderRef.current;
+        let items: { name: string; qty: number }[] | null;
+        let status: LiveStatus | null;
         let cancelled = false;
-        try {
-          cancelled = localStorage.getItem(CANCELLED_KEY) === "true";
-        } catch {
-          // ignore
-        }
-        setLiveCancelled(cancelled);
-        // Order poora ho gaya (served) aur payment bhi ho gayi — cart khud clear kar do, agla order fresh
-        if (status === "served" && !cancelled) {
-          try {
-            if (localStorage.getItem("abusum_paid") === "true") {
-              localStorage.removeItem("abusum_paid");
-              clearLiveOrder();
-              return;
+        let orderTable = 5;
+        let orderMode: OrderMode = "dine-in";
+        if (row) {
+          // ---- Supabase row — doosre device ka order (ya isi device ka, Supabase wala) ----
+          const mapped = row.items.map((it) => ({ name: it.name, qty: it.qty }));
+          items = mapped.length > 0 ? mapped : null;
+          setLiveItems(items);
+          orderTable = row.table_number ?? 5;
+          setLiveTable(orderTable);
+          orderMode = row.mode === "takeaway" || row.mode === "delivery" ? row.mode : "dine-in";
+          setLiveMode(orderMode);
+          setLiveCustomer({
+            name: row.customer_name || "",
+            phone: row.customer_phone || "",
+            address: row.delivery_address || "",
+            area: "",
+            pickupTime: row.pickup_time || "20",
+          });
+          if (row.status === "cancelled") {
+            cancelled = true;
+            status = "received";
+          } else if (row.status === "paid") {
+            status = "served";
+          } else {
+            status = row.status;
+          }
+          setLiveStatus(status);
+          setLiveCancelled(cancelled);
+          // Nayi row aayi — timer us ke banne ke waqt se (doosre device par bhi sahi)
+          if (row.id !== prevSbRowIdRef.current) {
+            prevSbRowIdRef.current = row.id;
+            const t = Date.parse(row.created_at);
+            liveSinceRef.current = Number.isFinite(t) ? t : Date.now();
+          }
+          // Serve ho gaya aur payment pata hai (pehle pay hua tha) — paid mark karo (aik dafa)
+          if (row.status === "served" && row.payment_method) {
+            if (paidMarkedRef.current !== row.id) {
+              paidMarkedRef.current = row.id;
+              updateOrderStatus(row.id, "paid");
             }
+          }
+        } else {
+          const localItems = readCartItems();
+          items = localItems;
+          setLiveItems(localItems);
+          orderTable = readTable();
+          setLiveTable(orderTable);
+          orderMode = readMode();
+          setLiveMode(orderMode);
+          setLiveCustomer(readCustomer());
+          let s = readStatus();
+          // Cart me order hai aur status abhi tak nahi bana — to "received" se shuru karo
+          if (localItems && localItems.length > 0 && !s) {
+            s = "received";
+            localStorage.setItem(STATUS_KEY, s);
+          }
+          status = s;
+          setLiveStatus(status);
+          // Customer ne order cancel kiya? (tracking page se "cancelled" flag)
+          try {
+            cancelled = localStorage.getItem(CANCELLED_KEY) === "true";
           } catch {
             // ignore
+          }
+          setLiveCancelled(cancelled);
+          // Order poora ho gaya (served) aur payment bhi ho gayi — cart khud clear kar do, agla order fresh
+          if (status === "served" && !cancelled) {
+            try {
+              if (localStorage.getItem("abusum_paid") === "true") {
+                localStorage.removeItem("abusum_paid");
+                clearLiveOrder();
+                return;
+              }
+            } catch {
+              // ignore
+            }
           }
         }
         // Live order pehli dafa aaya — time note karo
@@ -816,9 +923,9 @@ export default function KitchenPage() {
         const hadLive = prevLiveRef.current;
         let placedAt = "";
         try {
-          placedAt = localStorage.getItem("abusum_order_placed_at") || "";
+          placedAt = row ? row.id : localStorage.getItem("abusum_order_placed_at") || "";
         } catch {
-          placedAt = "";
+          placedAt = row ? row.id : "";
         }
         const isNewOrder =
           items &&
@@ -826,7 +933,7 @@ export default function KitchenPage() {
           status === "received" &&
           ((placedAt !== "" && placedAt !== prevPlacedAtRef.current) || !hadLive);
         if (isNewOrder) {
-          alertNewOrder(readTable(), readMode());
+          alertNewOrder(orderTable, orderMode);
         }
         prevLiveRef.current = !!(items && items.length > 0);
         prevStatusRef.current = status;
@@ -855,10 +962,30 @@ export default function KitchenPage() {
       // localStorage na chale to bhi screen par dikhao
     }
     setLiveStatus(s);
+    // Supabase row bhi update karo — customer ki tracking par bhi status badle
+    const row = sbOrderRef.current;
+    if (row) {
+      updateOrderStatus(row.id, s);
+    }
   };
 
   // ---- Order serve ho gaya — status + cart clear karo, agla order fresh shuru hoga ----
   const clearLiveOrder = () => {
+    // Supabase row ho to us ko band karo: served + payment pata ho to "paid",
+    // serve se pehle ka order ho to "cancelled" (sale nahi banti). Dismiss bhi
+    // karo taake ye row dobara live screen par na aaye.
+    const row = sbOrderRef.current;
+    if (row) {
+      if (row.status === "served" && row.payment_method) {
+        updateOrderStatus(row.id, "paid");
+      } else if (row.status !== "served" && row.status !== "cancelled" && row.status !== "paid") {
+        updateOrderStatus(row.id, "cancelled");
+      }
+      markOrderDismissed(row.id);
+      sbOrderRef.current = null;
+      prevSbRowIdRef.current = "";
+      paidMarkedRef.current = "";
+    }
     try {
       localStorage.removeItem(STATUS_KEY);
       localStorage.removeItem(PLACED_KEY);
@@ -933,7 +1060,7 @@ export default function KitchenPage() {
       ? "Takeaway order"
       : liveMode === "delivery"
         ? "Delivery order"
-        : `Table ${liveTable} order`;
+        : `Table ${liveTable} ka order`;
 
   // ---- 5 minute se zyada ho gaya? Laal chip + upar laal banner ----
   const overdue: string[] = [];
@@ -958,7 +1085,7 @@ export default function KitchenPage() {
               }`}
             >
               {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-              Sound: {soundOn ? "On" : "Off"}
+              Awaz: {soundOn ? "On" : "Off"}
             </button>
             {/* ---- Sound ready? — pehle order ki awaz ke liye page par aik dafa click zaroori ---- */}
             <p
@@ -967,31 +1094,31 @@ export default function KitchenPage() {
               }`}
               title={
                 audioReady
-                  ? "Sound is ready — beep and voice will come on a new order"
-                  : "Click one time on this page so the sound can start"
+                  ? "Awaz tayyar hai — naye order par beep + bolna aayega"
+                  : "Pehle order ki awaz ke liye page par kahin bhi aik dafa click karo"
               }
             >
-              {audioReady ? "Sound: Ready" : "Sound: Click here"}
+              {audioReady ? "Sound: Ready" : "Sound: Click karo"}
             </p>
-            {/* ---- Test Sound — beep + bolna abhi check karo ---- */}
+            {/* ---- Test Awaz — beep + bolna abhi check karo ---- */}
             <button
               onClick={() => {
                 playBeep();
                 speakOrder(liveTable, liveMode);
               }}
               className="flex items-center gap-2 rounded-full bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
-              title="Check sound — beep will play and it will say the order"
+              title="Awaz check karo — beep bajegi aur order bol kar batayegi"
             >
-              <Volume2 className="h-5 w-5" /> Test Sound
+              <Volume2 className="h-5 w-5" /> Test Awaz
             </button>
             {/* ---- Clear — live order khatam karo (test saaf se shuru karne ke liye) ---- */}
             <button
               onClick={() => {
                 clearLiveOrder();
-                showToast("Live order cleared", "order");
+                showToast("Live order clear kar diya", "order");
               }}
               className="flex items-center gap-2 rounded-full bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-gray-700"
-              title="Clear live order — start a new test"
+              title="Live order khatam karo — naya test saaf se shuru karo"
             >
               <Trash2 className="h-5 w-5" /> Clear
             </button>
@@ -1000,14 +1127,14 @@ export default function KitchenPage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
               </span>
-              LIVE · {liveStatus && liveItems && liveItems.length > 0 ? liveLabel : "No order"}
+              LIVE · {liveStatus && liveItems && liveItems.length > 0 ? liveLabel : "Koi order nahi"}
             </p>
             {/* ---- Requests — Pani / Bill / Table saaf, aik button me (number ke sath) ---- */}
             <div className="relative">
               <button
                 onClick={() => setShowRequests((v) => !v)}
                 className="relative flex items-center gap-2 rounded-full bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
-                title="Customer requests — Water, Bill, Clean table"
+                title="Customer ki requests — Pani, Bill, Table saaf"
               >
                 <BellRing className="h-5 w-5" /> Requests
                 {serviceRequests.length > 0 && (
@@ -1029,7 +1156,7 @@ export default function KitchenPage() {
                   </div>
                   {serviceRequests.length === 0 ? (
                     <p className="rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold text-gray-500">
-                      No request.
+                      Koi request nahi hai.
                     </p>
                   ) : (
                     <div className="max-h-80 space-y-2 overflow-y-auto">
@@ -1059,7 +1186,7 @@ export default function KitchenPage() {
                             onClick={() => doneServiceRequest(r.id)}
                             className="flex shrink-0 items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-700"
                           >
-                            <Check className="h-4 w-4" /> Done
+                            <Check className="h-4 w-4" /> Ho gaya
                           </button>
                         </div>
                       ))}
@@ -1099,7 +1226,7 @@ export default function KitchenPage() {
             <button
               onClick={() => setToast(null)}
               className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-sm font-bold hover:bg-white/30"
-              aria-label="Close"
+              aria-label="Band karo"
             >
               ✕
             </button>
@@ -1115,7 +1242,7 @@ export default function KitchenPage() {
                 className="flex items-center gap-2 rounded-2xl bg-red-600 px-5 py-3 text-base font-bold text-white shadow-md"
               >
                 <AlertTriangle className="h-5 w-5 shrink-0" />
-                {label} — over 5 minutes!
+                {label} 5 minute se zyada ho gaya!
               </p>
             ))}
           </div>
@@ -1128,9 +1255,9 @@ export default function KitchenPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-green-500" />
             </span>
-            LIVE — Customer order
+            LIVE — Customer ka order
           </p>
-          <p className="mb-3 text-sm font-semibold text-gray-500">Served today: {servedToday} orders</p>
+          <p className="mb-3 text-sm font-semibold text-gray-500">Aaj serve hue: {servedToday} orders</p>
           {liveItems && liveItems.length > 0 && liveStatus ? (
             liveCancelled ? (
               <div className="rounded-2xl border-2 border-red-500 bg-red-50 p-4 shadow-md">
@@ -1156,19 +1283,19 @@ export default function KitchenPage() {
                   ))}
                 </ul>
                 <p className="mt-3 text-sm font-semibold text-red-700">
-                  Customer cancelled this order (double / wrong order) — DO NOT make it.
+                  Customer ne cancel kiya (double / ghalat order) — ye order NAHI banana.
                 </p>
                 <button
                   onClick={clearLiveOrder}
                   className="mt-4 w-full rounded-full bg-red-600 px-4 py-3 text-base font-bold text-white"
                 >
-                  Remove
+                  Remove Karo
                 </button>
               </div>
             ) : (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <OrderCard
-              title="Customer order"
+              title="Customer ka order"
               table={liveTable}
               items={liveItems}
               time={liveTime}
@@ -1179,10 +1306,10 @@ export default function KitchenPage() {
               note={
                 liveStatus === "served"
                   ? liveMode === "takeaway"
-                    ? "Picked Up — customer took the order. Saved in History."
+                    ? "Picked Up — customer order le gaya. Record History me save ho gaya."
                     : liveMode === "delivery"
-                      ? "Delivered — order reached home. Saved in History."
-                      : "Served — customer is eating now. They will pay the bill. Saved in History."
+                      ? "Delivered — order ghar par pahunch gaya. Record History me save ho gaya."
+                      : "Serve ho gaya — customer kha raha hai, ab Pay Bill karega. Record History me save ho gaya."
                   : undefined
               }
               stations={stationsFor(liveItems)}
@@ -1196,7 +1323,7 @@ export default function KitchenPage() {
           ) : (
             <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 text-center shadow-sm">
               <p className="text-lg font-semibold text-gray-500">
-                No live order.
+                Koi live order nahi hai.
               </p>
             </div>
           )}
@@ -1204,7 +1331,7 @@ export default function KitchenPage() {
 
         {/* ============ CHAT — table se baat karo (Supabase) ============ */}
         <div className="mt-6">
-          <p className="mb-4 text-lg font-extrabold">Chat with Table</p>
+          <p className="mb-4 text-lg font-extrabold">Table se Chat</p>
           {/* Chat wali table chuno — live order ki table khud lag jati hai */}
           <div className="mb-3 flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (

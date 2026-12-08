@@ -2,6 +2,13 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
+  fetchLatestActiveOrder,
+  fetchOrderById,
+  findCurrentOrderId,
+  subscribeToLiveOrders,
+  type SupabaseOrder,
+} from "../../lib/supabase-orders";
+import {
   Coffee,
   Receipt,
   ChefHat,
@@ -210,9 +217,45 @@ export default function TrackPage() {
   const [kitchenStatus, setKitchenStatus] = useState<KitchenStatus | null>(null);
   const [orderTimes, setOrderTimes] = useState<OrderTimes>({});
 
+  // ---- Supabase live order — doosre device ki kitchen se status bhi yahan aaye ----
+  // Supabase connect na ho to sbOrder null rehta hai aur neeche localStorage hi chalta hai.
+  const [sbOrder, setSbOrder] = useState<SupabaseOrder | null>(null);
+  const sbOrderRef = useRef<SupabaseOrder | null>(null);
+
+  // ---- Supabase se live order suno — realtime + har 2 second poll (backup) ----
+  useEffect(() => {
+    let alive = true;
+    const sync = async () => {
+      const id = await findCurrentOrderId();
+      const row = id ? await fetchOrderById(id) : await fetchLatestActiveOrder();
+      if (!alive) return;
+      sbOrderRef.current = row;
+      setSbOrder(row);
+    };
+    sync();
+    const unsub = subscribeToLiveOrders(() => {
+      sync();
+    });
+    const poll = setInterval(sync, 2000);
+    return () => {
+      alive = false;
+      unsub();
+      clearInterval(poll);
+    };
+  }, []);
+
   useEffect(() => {
     const refresh = () => {
-      const s = readKitchenStatus();
+      // Supabase row ho to us ka status lo (doosre device ki kitchen se bhi),
+      // warna localStorage (aaj tak jaisa tha). Paid = served, cancelled = alag flag.
+      const row = sbOrderRef.current;
+      const s = row
+        ? row.status === "paid"
+          ? "served"
+          : row.status === "cancelled"
+            ? null
+            : row.status
+        : readKitchenStatus();
       if (s) {
         const times = readOrderTimes();
         // Takeaway ke 3 steps hain — served bhi step 3 (Ready for Pickup) tak hi
@@ -237,7 +280,9 @@ export default function TrackPage() {
       }
       setKitchenStatus(s);
       try {
-        setOrderCancelled(localStorage.getItem("abusum_order_cancelled") === "true");
+        setOrderCancelled(
+          row ? row.status === "cancelled" : localStorage.getItem("abusum_order_cancelled") === "true"
+        );
       } catch {
         // ignore
       }
@@ -335,6 +380,23 @@ export default function TrackPage() {
       // kuch ghalat ho to sample order hi rehne do
     }
   }, []);
+
+  // ---- Supabase row ke items — doosre device ka order ho to us ke items dikhao ----
+  useEffect(() => {
+    if (!sbOrder || sbOrder.items.length === 0) return;
+    const cleaned = sbOrder.items
+      .map((s) => ({
+        name: String(s.name || ""),
+        qty: Number(s.qty) || 1,
+        price: Number(s.price) || 0,
+        img:
+          typeof s.img === "string" && s.img
+            ? s.img
+            : "https://b.zmtcdn.com/data/dish_photos/653/48e0057bbc852aecabcd12a586d56653.jpg",
+      }))
+      .filter((it: { name: string }) => it.name);
+    if (cleaned.length > 0) setSummaryItems(cleaned);
+  }, [sbOrder]);
 
   // ---- GAME — Perfect Stop (SIRF DINE-IN — table par wait karte hue) ----
   // Har game ka apna chhota mode toggle game ke ANDAR hai — Akele khelo

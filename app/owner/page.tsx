@@ -2,6 +2,11 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
+  fetchOrdersForOwner,
+  isSupabaseConfigured,
+  supabaseOrderToHistoryEntry,
+} from "../../lib/supabase-orders";
+import {
   LayoutDashboard,
   ChefHat,
   Receipt,
@@ -90,13 +95,25 @@ export default function OwnerPage() {
   const today = todayStr();
 
   // ---- History har 2 second me dobara parho (live dashboard) ----
+  // Supabase connect ho to served/paid orders wahan se (doosre device ke bhi),
+  // warna localStorage history (aaj tak jaisa tha).
   useEffect(() => {
-    const refresh = () => {
+    let alive = true;
+    const refresh = async () => {
+      if (isSupabaseConfigured) {
+        const rows = await fetchOrdersForOwner();
+        if (!alive) return;
+        setEntries(rows.map(supabaseOrderToHistoryEntry));
+        return;
+      }
       setEntries(readHistory());
     };
     refresh();
     const id = setInterval(refresh, 2000);
-    return () => clearInterval(id);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, []);
 
   // ============ AAJ KA HISAAB ============

@@ -26,6 +26,14 @@ import {
 } from "lucide-react";
 import ChatBox from "../../components/ChatBox";
 import { sendChatMessage } from "../../lib/supabase";
+import {
+  createOrder,
+  fetchLatestActiveOrder,
+  fetchOrdersForOwner,
+  isSupabaseConfigured,
+  storeOrderId,
+  supabaseOrderToHistoryEntry,
+} from "../../lib/supabase-orders";
 
 // ---- Aaj ki billing — ASLI (kitchen "Serve Karo" par bane history record se) ----
 // Owner dashboard bhi YAHI record parhta hai — is liye counter aur owner ke
@@ -47,25 +55,29 @@ const EMPTY_BILLING: Billing = { totalSales: 0, totalOrders: 0, cash: 0, online:
 function todayStr(): string {
   return new Date().toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 }
+function billingFromEntries(entries: HistoryEntry[]): Billing {
+  const today = todayStr();
+  const list = entries.filter((e) => e && e.date === today);
+  const sum = (arr: HistoryEntry[]) => arr.reduce((s, e) => s + (Number(e.total) || 0), 0);
+  const pay = (p: string) => (p || "").toLowerCase();
+  const isCash = (e: HistoryEntry) => pay(e.payment).includes("cash");
+  const isOnline = (e: HistoryEntry) =>
+    pay(e.payment).includes("upi") || pay(e.payment).includes("card");
+  return {
+    totalSales: sum(list),
+    totalOrders: list.length,
+    cash: sum(list.filter(isCash)),
+    online: sum(list.filter(isOnline)),
+    pending: sum(list.filter((e) => !isCash(e) && !isOnline(e))),
+  };
+}
+
 function readBilling(): Billing {
   try {
     const raw = localStorage.getItem(HISTORY_KEY);
     const parsed = raw ? JSON.parse(raw) : null;
     if (!Array.isArray(parsed)) return EMPTY_BILLING;
-    const today = todayStr();
-    const list = (parsed as HistoryEntry[]).filter((e) => e && e.date === today);
-    const sum = (arr: HistoryEntry[]) => arr.reduce((s, e) => s + (Number(e.total) || 0), 0);
-    const pay = (p: string) => (p || "").toLowerCase();
-    const isCash = (e: HistoryEntry) => pay(e.payment).includes("cash");
-    const isOnline = (e: HistoryEntry) =>
-      pay(e.payment).includes("upi") || pay(e.payment).includes("card");
-    return {
-      totalSales: sum(list),
-      totalOrders: list.length,
-      cash: sum(list.filter(isCash)),
-      online: sum(list.filter(isOnline)),
-      pending: sum(list.filter((e) => !isCash(e) && !isOnline(e))),
-    };
+    return billingFromEntries(parsed as HistoryEntry[]);
   } catch {
     return EMPTY_BILLING;
   }
@@ -77,13 +89,13 @@ const COUNTER_MENU = [
   { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
   { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
   { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
+  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
   { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
   { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
   { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
@@ -228,6 +240,7 @@ function readCustomerLiveOrder(): CustomerLiveOrder | null {
 
 // ---- Live order ka status label — mode ke hisab se (Takeaway: Picked Up, Delivery: Delivered) ----
 function liveStatusLabel(status: string, mode: OrderMode): { label: string; color: string } {
+  if (status === "cancelled") return { label: "Cancelled", color: "bg-red-500" };
   if (status === "served") {
     if (mode === "takeaway") return { label: "Picked Up", color: "bg-gray-500" };
     if (mode === "delivery") return { label: "Delivered", color: "bg-gray-500" };
@@ -285,21 +298,59 @@ export default function CounterPage() {
   const [selectedTable, setSelectedTable] = useState<TableInfo | null>(null);
 
   // ---- Customer ka live order — har 2 second me dobara parho ----
+  // Supabase row ho to wahan se (doosre device ka order bhi), warna localStorage.
   const [customerOrder, setCustomerOrder] = useState<CustomerLiveOrder | null>(null);
   useEffect(() => {
-    const refresh = () => setCustomerOrder(readCustomerLiveOrder());
+    let alive = true;
+    const refresh = async () => {
+      const row = await fetchLatestActiveOrder();
+      if (!alive) return;
+      if (row) {
+        setCustomerOrder({
+          items: row.items.map((it) => ({ name: it.name, qty: it.qty, price: it.price })),
+          mode: row.mode === "takeaway" || row.mode === "delivery" ? row.mode : "dine-in",
+          customer: {
+            name: row.customer_name || "",
+            phone: row.customer_phone || "",
+            address: row.delivery_address || "",
+            area: "",
+            pickupTime: row.pickup_time || "20",
+          },
+          status: row.status === "paid" ? "served" : row.status,
+          table: row.table_number ?? 5,
+        });
+        return;
+      }
+      setCustomerOrder(readCustomerLiveOrder());
+    };
     refresh();
     const id = setInterval(refresh, 2000);
-    return () => clearInterval(id);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, []);
 
   // ---- Aaj ki billing — har 2 second me dobara parho (live hisaab) ----
+  // Supabase connect ho to served/paid orders wahan se, warna localStorage history.
   const [billing, setBilling] = useState<Billing>(EMPTY_BILLING);
   useEffect(() => {
-    const refresh = () => setBilling(readBilling());
+    let alive = true;
+    const refresh = async () => {
+      if (isSupabaseConfigured) {
+        const rows = await fetchOrdersForOwner();
+        if (!alive) return;
+        setBilling(billingFromEntries(rows.map(supabaseOrderToHistoryEntry)));
+        return;
+      }
+      setBilling(readBilling());
+    };
     refresh();
     const id = setInterval(refresh, 2000);
-    return () => clearInterval(id);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, []);
 
   // ---- Service requests — har 2 second me dobara parho ----
@@ -386,6 +437,21 @@ export default function CounterPage() {
     } catch {
       // localStorage na chale to bhi message dikhao
     }
+    // Supabase me bhi order bhejo — doosre device ki kitchen me bhi aaye (fire-and-forget)
+    void (async () => {
+      const row = await createOrder({
+        tableNumber: counterTable,
+        mode: "dine-in",
+        customerName: null,
+        customerPhone: null,
+        deliveryAddress: null,
+        items: items.map((it) => ({ name: it.name, qty: it.qty, price: it.price, img: it.img })),
+        total: items.reduce((s, it) => s + it.price * it.qty, 0),
+        pickupTime: null,
+        orderCode: "A" + String(Date.now()).slice(-4),
+      });
+      if (row) storeOrderId(row.id);
+    })();
     setCounterQty({});
     setCounterMsg("Order kitchen ko bhej diya!");
   };
