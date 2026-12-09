@@ -509,8 +509,10 @@ function speakRequest(table: number, type: ServiceType) {
   const w = tableWord(table);
   if (type === "water") speakText(`टेबल ${table} को पानी चाहिए`, `Table ${table} ko pani chahiye`, [voicePath(`PANI TABLE ${w}`)]);
   else if (type === "bill") speakText(`टेबल ${table} का बिल चाहिए`, `Table ${table} ka bill chahiye`, [voicePath(`BILL TABLE ${w}`)]);
-  else if (type === "come") speakText(`टेबल ${table} पर वेटर को बुलाया है`, `Table ${table} par waiter ko bulaya hai`, [voicePath(`COME TABLE ${w}`)]);
-  else speakText(`टेबल ${table} की टेबल साफ़ करनी है`, `Table ${table} ki table saaf karni hai`, [voicePath(`TABLE SAAF ${w}`)]);
+  // 2 files ke naam me ".mp3" se pehle space hai ("COME TABLE THREE .mp3",
+  // "TABLE SAAF ONE .mp3") — dono spelling try karo, rename ki zaroorat nahi.
+  else if (type === "come") speakText(`टेबल ${table} पर वेटर को बुलाया है`, `Table ${table} par waiter ko bulaya hai`, [voicePath(`COME TABLE ${w}`), voicePath(`COME TABLE ${w} `)]);
+  else speakText(`टेबल ${table} की टेबल साफ़ करनी है`, `Table ${table} ki table saaf karni hai`, [voicePath(`TABLE SAAF ${w}`), voicePath(`TABLE SAAF ${w} `)]);
 }
 
 // ---- Late alarm — 1 minute se kam bache ya time khatm — tez triple beep ----
