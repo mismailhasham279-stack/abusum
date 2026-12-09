@@ -194,7 +194,7 @@ export default function Home() {
             <span className="inline-flex items-center gap-2 rounded-full border border-[#c9a227]/50 bg-white/5 px-4 py-1 text-sm font-semibold text-[#e3c878]">
               <Coffee className="h-4 w-4" /> Freshly Brewed · Served Hot
             </span>
-            <h1 className={`${cormorant.className} mt-5 text-6xl font-bold leading-[1.02] text-[#f5efe4] md:text-7xl`}>
+            <h1 className={`${cormorant.className} mt-5 text-5xl font-bold leading-[1.02] text-[#f5efe4] sm:text-6xl md:text-7xl`}>
               Kadak chai.<br />
               <span className="bg-gradient-to-r from-[#f0d47c] via-[#d4af37] to-[#b98a2f] bg-clip-text italic text-transparent">Asli coffee.</span>
             </h1>
@@ -304,7 +304,7 @@ export default function Home() {
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-5 py-2 font-semibold ${category === c ? "bg-[#2b1d12] text-white" : "bg-white text-[#5c4632] ring-1 ring-[#e8dcc8] hover:bg-[#c9a227]/10"}`}
+              className={`flex min-h-[44px] items-center rounded-full px-5 py-2 font-semibold ${category === c ? "bg-[#2b1d12] text-white" : "bg-white text-[#5c4632] ring-1 ring-[#e8dcc8] hover:bg-[#c9a227]/10"}`}
             >
               {c}
             </button>
@@ -324,7 +324,7 @@ export default function Home() {
                   <span className="text-lg font-extrabold text-[#2b1d12]">₹ {item.price}</span>
                   <button
                     onClick={() => setCart([...cart, item.id])}
-                    className={`flex items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold ${cart.includes(item.id) ? "bg-[#c9a227] text-[#1c1410]" : "bg-[#2b1d12] text-white hover:bg-[#4a3220]"}`}
+                    className={`flex min-h-[44px] items-center gap-1 rounded-full px-4 py-2 text-sm font-semibold ${cart.includes(item.id) ? "bg-[#c9a227] text-[#1c1410]" : "bg-[#2b1d12] text-white hover:bg-[#4a3220]"}`}
                   >
                     {cart.includes(item.id) ? <><Check className="h-4 w-4" /> Added</> : <><Plus className="h-4 w-4" /> Add</>}
                   </button>

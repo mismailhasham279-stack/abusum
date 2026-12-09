@@ -78,13 +78,13 @@ const MENU = [
   { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
   { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
   { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg" },
+  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
   { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
   { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
   { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
@@ -426,7 +426,7 @@ function CartContent() {
             <div className="mt-8 space-y-4">
               {items.map((it) => (
                 <div key={it.id} className="flex gap-4 rounded-2xl bg-white p-4 shadow-md">
-                  <img src={it.img} alt={it.name} className="h-24 w-24 rounded-xl object-cover" />
+                  <img src={it.img} alt={it.name} className="h-20 w-20 shrink-0 rounded-xl object-cover sm:h-24 sm:w-24" />
                   <div className="flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <div>
@@ -434,17 +434,17 @@ function CartContent() {
                         <p className="text-sm text-gray-500">{it.desc}</p>
                         <p className="mt-1 text-sm font-semibold text-gray-600">₹ {it.price}</p>
                       </div>
-                      <button onClick={() => removeItem(it.id)} className="rounded-full bg-red-50 p-2 text-red-600 hover:bg-red-100">
+                      <button onClick={() => removeItem(it.id)} aria-label="Remove item" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-red-50 text-red-600 hover:bg-red-100">
                         <Trash2 className="h-5 w-5" />
                       </button>
                     </div>
                     <div className="mt-3 flex items-center justify-between">
                       <div className="flex items-center gap-3 rounded-full bg-gray-100 px-2 py-1">
-                        <button onClick={() => changeQty(it.id, -1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-100">
+                        <button onClick={() => changeQty(it.id, -1)} aria-label="Decrease quantity" className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-100">
                           <Minus className="h-4 w-4" />
                         </button>
                         <span className="w-6 text-center font-bold">{it.qty}</span>
-                        <button onClick={() => changeQty(it.id, 1)} className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-100">
+                        <button onClick={() => changeQty(it.id, 1)} aria-label="Increase quantity" className="flex h-10 w-10 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-100">
                           <Plus className="h-4 w-4" />
                         </button>
                       </div>
@@ -481,7 +481,7 @@ function CartContent() {
                     <button
                       key={n}
                       onClick={() => setTable(n)}
-                      className={`rounded-xl py-2 font-bold ${table === n ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
+                      className={`rounded-xl py-3 font-bold ${table === n ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
                     >
                       {n}
                     </button>
@@ -505,7 +505,7 @@ function CartContent() {
                     <button
                       key={t}
                       onClick={() => setCustomer((prev) => ({ ...prev, pickupTime: t }))}
-                      className={`flex-1 rounded-full px-3 py-2 font-bold ${
+                      className={`flex-1 rounded-full px-3 py-3 font-bold ${
                         customer.pickupTime === t ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"
                       }`}
                     >
@@ -637,7 +637,7 @@ function CartContent() {
                 {modalStep === "denied" && "Location Needed"}
                 {modalStep === "far" && "You Are Not at the Chai Shop"}
               </h2>
-              <button onClick={closeModal} className="rounded-full bg-gray-100 p-2 text-gray-600 hover:bg-gray-200">
+              <button onClick={closeModal} aria-label="Close" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gray-100 text-gray-600 hover:bg-gray-200">
                 <X className="h-5 w-5" />
               </button>
             </div>

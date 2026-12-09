@@ -624,6 +624,8 @@ export default function KitchenPage() {
   // Live order ka mode + customer (takeaway/delivery ke liye)
   const [liveMode, setLiveMode] = useState<OrderMode>("dine-in");
   const [liveCustomer, setLiveCustomer] = useState<Customer>(EMPTY_CUSTOMER);
+  // Supabase se naya order aate hi screen foran update ho — sync ke baad refresh turant chale
+  const [sbTick, setSbTick] = useState(0);
   // Customer ne order cancel kiya (double / ghalat order) — live card ki jagah red warning
   const [liveCancelled, setLiveCancelled] = useState(false);
   const liveSinceRef = useRef<number | null>(null);
@@ -799,11 +801,16 @@ export default function KitchenPage() {
         sbOrderRef.current = null;
       }
     };
-    sync();
+    // Har sync ke baad refresh turant chalao — 2 second ka wait khatam
+    const runSync = async () => {
+      await sync();
+      if (alive) setSbTick((t) => t + 1);
+    };
+    runSync();
     const unsub = subscribeToLiveOrders(() => {
-      sync();
+      runSync();
     });
-    const poll = setInterval(sync, 2000);
+    const poll = setInterval(runSync, 1000);
     return () => {
       alive = false;
       unsub();
@@ -943,10 +950,10 @@ export default function KitchenPage() {
       }
     };
     refresh();
-    const id = setInterval(refresh, 2000);
+    const id = setInterval(refresh, 1000);
     return () => clearInterval(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [sbTick]);
 
   // ---- Live order ki table aaye to chat bhi usi table par chala jaye ----
   // (Manual table select tab bhi rehta hai — live table tab badalti hai jab order badle.)

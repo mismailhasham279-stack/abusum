@@ -26,10 +26,10 @@ export default function PlayPage() {
       {/* ============ NAVBAR — track page jaisa ============ */}
       <header className="sticky top-0 z-50 bg-white shadow-sm">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-amber-800">
+          <Link href="/" className="flex min-h-[44px] items-center gap-2 text-xl font-bold text-amber-800 sm:text-2xl">
             <img src="/abusum-logo-mark.jpg" alt="Abusum" className="h-10 w-10 rounded-full object-cover" /> Abusum
           </Link>
-          <Link href="/menu" className="flex items-center gap-1 font-semibold hover:text-amber-800">
+          <Link href="/menu" className="flex min-h-[44px] items-center gap-1 py-1 font-semibold hover:text-amber-800">
             <ArrowLeft className="h-5 w-5" /> Back to Menu
           </Link>
         </div>

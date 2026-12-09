@@ -10,13 +10,13 @@ const TABLES = [1, 2, 3, 4, 5, 6, 7, 8];
 export default function TablesPage() {
   return (
     <div className="min-h-screen bg-white text-gray-900">
-      <header className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
-        <p className="flex items-center gap-2 text-2xl font-bold text-amber-800">
-          <QrCode className="h-7 w-7" /> Table QR Codes
+      <header className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-4">
+        <p className="flex items-center gap-2 text-xl font-bold text-amber-800 sm:text-2xl">
+          <QrCode className="h-7 w-7 shrink-0" /> Table QR Codes
         </p>
         <button
           onClick={() => window.print()}
-          className="flex items-center gap-2 rounded-full bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900"
+          className="flex min-h-[44px] items-center gap-2 rounded-full bg-amber-800 px-4 py-2 font-semibold text-white hover:bg-amber-900"
         >
           <Printer className="h-5 w-5" /> Print All
         </button>

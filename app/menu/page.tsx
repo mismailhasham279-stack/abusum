@@ -318,7 +318,7 @@ function MenuContent() {
             <button
               key={c}
               onClick={() => setCategory(c)}
-              className={`rounded-full px-5 py-2 font-semibold ${category === c ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
+              className={`rounded-full px-5 py-3 font-semibold sm:py-2 ${category === c ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
             >
               {c}
             </button>
@@ -380,7 +380,7 @@ function MenuContent() {
                           <button
                             key={level}
                             onClick={() => setSpice((prev) => ({ ...prev, [item.id]: level }))}
-                            className={`flex-1 rounded-full px-2 py-1.5 text-sm font-bold ${
+                            className={`flex-1 rounded-full px-2 py-3 text-sm font-bold sm:py-1.5 ${
                               chosenSpice === level
                                 ? "bg-amber-800 text-white"
                                 : "bg-gray-100 hover:bg-amber-100"
@@ -409,7 +409,7 @@ function MenuContent() {
                     ) : qty === 0 ? (
                       <button
                         onClick={() => addToCart(item.id)}
-                        className="flex items-center gap-1 rounded-full bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
+                        className="flex items-center gap-1 rounded-full bg-amber-800 px-4 py-3 text-sm font-semibold text-white hover:bg-amber-900 sm:py-2"
                       >
                         <Plus className="h-4 w-4" /> Add
                       </button>
@@ -417,14 +417,14 @@ function MenuContent() {
                       <div className="flex items-center gap-3 rounded-full bg-amber-100 px-2 py-1">
                         <button
                           onClick={() => changeQty(item.id, -1)}
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-200"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-200 sm:h-8 sm:w-8"
                         >
                           <Minus className="h-4 w-4" />
                         </button>
                         <span className="w-6 text-center font-bold">{qty}</span>
                         <button
                           onClick={() => changeQty(item.id, 1)}
-                          className="flex h-8 w-8 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-200"
+                          className="flex h-11 w-11 items-center justify-center rounded-full bg-white font-bold shadow-sm hover:bg-amber-200 sm:h-8 sm:w-8"
                         >
                           <Plus className="h-4 w-4" />
                         </button>

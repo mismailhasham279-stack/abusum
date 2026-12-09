@@ -207,18 +207,39 @@ export async function findCurrentOrderId(): Promise<string | null> {
   return latest ? latest.id : null;
 }
 
-// ---- Owner/counter ke liye — sirf serve hue ya paid orders (sales) ----
-// Received/preparing/ready yahan nahi aate — sale tab banti hai jab order serve ho.
+// ---- Payment ho gayi? — method ka naam Cash/UPI/Card ho ----
+// (Owner/counter jaisi normalisation: lowercase me cash/upi/card dhoondho.)
+function hasKnownPayment(p: string | null): boolean {
+  if (!p) return false;
+  const s = p.toLowerCase();
+  return s.includes("cash") || s.includes("upi") || s.includes("card");
+}
+
+// ---- Owner/counter ke liye — serve hue, paid, ya pay-first orders (sales) ----
+// Served/paid hamesha; received/preparing sirf jab payment ho chuki ho —
+// takeaway/delivery pay-first hote hain, is liye serve se pehle bhi owner me
+// dikhne chahiye (Payment Done ke foran baad).
 export async function fetchOrdersForOwner(): Promise<SupabaseOrder[]> {
   if (!supabase) return [];
   try {
     const { data, error } = await supabase
       .from("abusum_orders")
       .select("*")
-      .in("status", ["served", "paid"])
+      .in("status", ["received", "preparing", "ready", "served", "paid"])
       .order("created_at", { ascending: false });
     if (error || !data) return [];
-    return (data as any[]).map(parseOrder).filter((o): o is SupabaseOrder => o !== null);
+    return (data as any[])
+      .map(parseOrder)
+      .filter((o): o is SupabaseOrder => o !== null)
+      .filter(
+        (o) =>
+          o.status === "served" ||
+          o.status === "paid" ||
+          ((o.status === "received" ||
+            o.status === "preparing" ||
+            o.status === "ready") &&
+            hasKnownPayment(o.payment_method)),
+      );
   } catch {
     return [];
   }
@@ -298,6 +319,8 @@ export function supabaseOrderToHistoryEntry(row: SupabaseOrder): HistoryEntryLik
     items: row.items.map((it) => ({ name: it.name, qty: it.qty, price: it.price })),
     total: row.total,
     payment: row.payment_method || "Pending",
-    status: row.status === "paid" ? "Paid" : "Served",
+    // Payment mil gayi ho to "Paid" — serve hua ho ya abhi na hua ho
+    // (pay-first takeaway/delivery); serve hua par payment baqi ho to "Served".
+    status: hasKnownPayment(row.payment_method) || row.status === "paid" ? "Paid" : "Served",
   };
 }

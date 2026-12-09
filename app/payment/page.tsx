@@ -41,13 +41,13 @@ const DISH_IMG: Record<string, string> = {
   "Cutting Chai": "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg",
   "Doodh Patti": "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp",
   "Adrak Chai": "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg",
-  "Elaichi Chai": "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg",
+  "Elaichi Chai": "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg",
   "Kashmiri Chai": "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp",
   "Kulhad Chai": "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg",
   "Green Tea": "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp",
   "Filter Coffee": "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg",
   "Espresso": "https://zefiro-caffe.com/images/coffee/espresso.jpg",
-  "Americano": "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png",
+  "Americano": "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png",
   "Cappuccino": "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg",
   "Latte": "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg",
   "Mocha": "https://azulnube.web.app/images/products/cappuccino.jpg",
@@ -323,6 +323,21 @@ function PaymentContent() {
             · ₹ {total}
           </p>
 
+          {/* Logo — Dhanyavaad card ke upar */}
+          <img
+            src="/abusum-logo-mark.jpg"
+            alt="Abusum Chai & Coffee"
+            className="mx-auto mt-6 h-20 w-20 rounded-full object-cover ring-2 ring-[#c9a227]"
+          />
+          {/* Shukriya card — payment ke baad */}
+          <div className="mt-4 rounded-2xl bg-[#1c1410] p-6 text-center text-white shadow-md">
+            <Coffee className="mx-auto h-10 w-10 text-[#c9a227]" />
+            <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
+            <p className="mt-2 text-amber-100">
+              Aapka payment mil gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
+            </p>
+          </div>
+
           {/* Naram thank-you card — mode ke hisab se */}
           <div className="mt-6 rounded-2xl bg-green-50 p-6">
             <p className="text-xl font-extrabold text-green-800">
@@ -341,20 +356,69 @@ function PaymentContent() {
             </p>
           </div>
 
-          {/* Logo — Dhanyavaad card ke upar */}
-          <img
-            src="/abusum-logo-mark.jpg"
-            alt="Abusum Chai & Coffee"
-            className="mx-auto mt-6 h-20 w-20 rounded-full object-cover ring-2 ring-[#c9a227]"
-          />
-          {/* Shukriya card — payment ke baad */}
-          <div className="mt-4 rounded-2xl bg-[#1c1410] p-6 text-center text-white shadow-md">
-            <Coffee className="mx-auto h-10 w-10 text-[#c9a227]" />
-            <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
-            <p className="mt-2 text-amber-100">
-              Aapka payment mil gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
-            </p>
+          {/* ============ FEEDBACK FORM — SIRF DINE-IN (order mil gaya, is liye abhi feedback theek hai) ============ */}
+          {/* Takeaway / Delivery me order abhi mila hi nahi — wahan feedback tracking page par order milne ke baad aayegi. */}
+          {isDineIn && (
+          <div className="mt-6 rounded-2xl bg-white p-6 text-center shadow-md">
+            <h2 className="text-xl font-bold">Your feedback — how was the chai / coffee?</h2>
+            {feedbackSubmitted ? (
+              <p className="mt-4 rounded-xl bg-green-100 p-4 font-bold text-green-700">
+                Dhanyavaad! Your review is now on the website.
+              </p>
+            ) : (
+              <>
+                <div className="mt-4 flex justify-center gap-2">
+                  {[1, 2, 3, 4, 5].map((n) => (
+                    <button key={n} onClick={() => setStars(n)} aria-label={`${n} star`} className="p-1">
+                      <Star
+                        className={`h-10 w-10 ${
+                          n <= stars ? "fill-yellow-400 text-yellow-400" : "fill-gray-200 text-gray-300"
+                        }`}
+                      />
+                    </button>
+                  ))}
+                </div>
+                <p className="mt-2 text-sm text-gray-500">
+                  {stars === 0
+                    ? "Tap a star — 1 to 5"
+                    : stars <= 2
+                      ? "Sorry! We'll do better next time."
+                      : stars === 3
+                        ? "It was okay — Dhanyavaad!"
+                        : stars === 4
+                          ? "Very good — Dhanyavaad!"
+                          : "Amazing! Dhanyavaad!"}
+                </p>
+                <input
+                  type="text"
+                  value={fbName}
+                  onChange={(e) => setFbName(e.target.value)}
+                  placeholder="Your name — e.g. Ahmed"
+                  className="mt-4 w-full rounded-2xl border-2 border-gray-200 p-3 outline-none focus:border-amber-800"
+                />
+                <textarea
+                  value={fbComment}
+                  onChange={(e) => setFbComment(e.target.value)}
+                  placeholder="Want to say something? — e.g. the chai was so tasty..."
+                  rows={3}
+                  className="mt-3 w-full rounded-2xl border-2 border-gray-200 p-3 text-left outline-none focus:border-amber-800"
+                />
+                <button
+                  onClick={handleFeedbackSubmit}
+                  disabled={stars === 0}
+                  className={`mt-4 w-full rounded-full px-6 py-3 font-bold text-white ${
+                    stars === 0 ? "cursor-not-allowed bg-gray-300" : "bg-amber-800 hover:bg-amber-900"
+                  }`}
+                >
+                  Submit Feedback
+                </button>
+                {stars === 0 && (
+                  <p className="mt-2 text-sm text-gray-500">Choose a star first, then tap Submit.</p>
+                )}
+              </>
+            )}
           </div>
+          )}
 
           {/* Back to Home — payment ke baad */}
           <Link
@@ -395,18 +459,6 @@ function PaymentContent() {
             · {methodLabel} · ₹ {total}
           </p>
 
-          {/* Bara instruction box — screenshot kisko dikhana hai, mode ke hisab se */}
-          <div className="mt-6 rounded-2xl border-2 border-amber-400 bg-amber-50 p-6">
-            <p className="text-xl font-extrabold text-amber-900">{screenshotWho}</p>
-            <p className="mt-2 text-amber-900">
-              {mode === "delivery"
-                ? "Show the screenshot when the rider arrives — your order confirms once verified."
-                : mode === "takeaway"
-                  ? "Also show Order #25 at the counter — it verifies there, then your order goes to the kitchen. No confirmation without the screenshot."
-                  : "Show your screenshot at the counter — payment completes once verified."}
-            </p>
-          </div>
-
           {/* Logo — Dhanyavaad card ke upar */}
           <img
             src="/abusum-logo-mark.jpg"
@@ -419,6 +471,18 @@ function PaymentContent() {
             <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
             <p className="mt-2 text-amber-100">
               Aapka payment mil gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
+            </p>
+          </div>
+
+          {/* Bara instruction box — screenshot kisko dikhana hai, mode ke hisab se */}
+          <div className="mt-6 rounded-2xl border-2 border-amber-400 bg-amber-50 p-6">
+            <p className="text-xl font-extrabold text-amber-900">{screenshotWho}</p>
+            <p className="mt-2 text-amber-900">
+              {mode === "delivery"
+                ? "Show the screenshot when the rider arrives — your order confirms once verified."
+                : mode === "takeaway"
+                  ? "Also show Order #25 at the counter — it verifies there, then your order goes to the kitchen. No confirmation without the screenshot."
+                  : "Show your screenshot at the counter — payment completes once verified."}
             </p>
           </div>
 
@@ -435,7 +499,7 @@ function PaymentContent() {
               <>
                 <div className="mt-4 flex justify-center gap-2">
                   {[1, 2, 3, 4, 5].map((n) => (
-                    <button key={n} onClick={() => setStars(n)} aria-label={`${n} star`}>
+                    <button key={n} onClick={() => setStars(n)} aria-label={`${n} star`} className="p-1">
                       <Star
                         className={`h-10 w-10 ${
                           n <= stars ? "fill-yellow-400 text-yellow-400" : "fill-gray-200 text-gray-300"
@@ -618,7 +682,7 @@ function PaymentContent() {
               <p className="mt-2 text-xl font-extrabold tracking-wide text-gray-900">{UPI_ID}</p>
               <button
                 onClick={() => copyText(UPI_ID, "upi")}
-                className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-800 px-4 py-2 text-sm font-bold text-white hover:bg-amber-900"
+                className="mt-3 inline-flex items-center gap-1 rounded-full bg-amber-800 px-4 py-3 text-sm font-bold text-white hover:bg-amber-900"
               >
                 <Copy className="h-4 w-4" /> {copied === "upi" ? "Copied!" : "Copy UPI ID"}
               </button>
@@ -683,14 +747,14 @@ function PaymentContent() {
               <button
                 key={t}
                 onClick={() => { setTip(t); setShowCustom(false); setCustomTip(""); }}
-                className={`rounded-full px-4 py-2 font-bold ${tip === t && !showCustom ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
+                className={`rounded-full px-4 py-3 font-bold ${tip === t && !showCustom ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
               >
                 ₹ {t}
               </button>
             ))}
             <button
               onClick={() => setShowCustom(true)}
-              className={`rounded-full px-4 py-2 font-bold ${showCustom ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
+              className={`rounded-full px-4 py-3 font-bold ${showCustom ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"}`}
             >
               Custom
             </button>
@@ -714,12 +778,12 @@ function PaymentContent() {
               <Users className="h-6 w-6 text-amber-800" /> Split Bill
             </h2>
             <p className="mt-1 text-sm text-gray-500">How many people are splitting the bill?</p>
-            <div className="mt-3 flex gap-2">
+            <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {SPLIT_OPTIONS.map((n) => (
                 <button
                   key={n}
                   onClick={() => setSplit(n)}
-                  className={`flex-1 rounded-full px-3 py-2 font-bold ${
+                  className={`rounded-full px-3 py-3 font-bold ${
                     split === n ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"
                   }`}
                 >

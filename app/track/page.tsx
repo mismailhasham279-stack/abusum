@@ -693,7 +693,7 @@ export default function TrackPage() {
 
         {/* ============ SERVICE BUTTONS — Pani / Bill / Table saaf — DINE-IN ONLY ============ */}
         {isDineIn && (
-          <div className="mt-6 rounded-2xl bg-white p-6 shadow-md">
+          <div className="mt-6 rounded-2xl bg-white p-4 shadow-md sm:p-6">
             <h2 className="text-xl font-bold">Need Anything Else?</h2>
             <p className="mt-1 text-sm text-gray-500">
               Tap a button — staff will know right away.
@@ -707,7 +707,7 @@ export default function TrackPage() {
                     key={t}
                     onClick={() => sendServiceRequest(t)}
                     disabled={sent}
-                    className={`flex flex-col items-center gap-1 rounded-2xl px-2 py-4 text-sm font-bold ${
+                    className={`flex flex-col items-center gap-1 rounded-2xl px-2 py-4 text-[13px] font-bold sm:text-sm ${
                       sent
                         ? "bg-green-100 text-green-700"
                         : "bg-amber-50 text-amber-900 hover:bg-amber-100"
@@ -821,10 +821,10 @@ export default function TrackPage() {
               </p>
 
               {/* Mode toggle — game ke ANDAR (chhota) */}
-              <div className="mt-4 flex gap-2 rounded-full bg-gray-100 p-1">
+              <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-gray-100 p-1 sm:flex-row sm:rounded-full">
                 <button
                   onClick={() => selectPerfectMode("solo")}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-2 text-sm font-bold ${
+                  className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-3 text-sm font-bold sm:py-2 ${
                     perfectMode === "solo" ? "bg-amber-800 text-white shadow" : "text-gray-600 hover:bg-white"
                   }`}
                 >
@@ -832,7 +832,7 @@ export default function TrackPage() {
                 </button>
                 <button
                   onClick={() => selectPerfectMode("table")}
-                  className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-2 text-sm font-bold ${
+                  className={`flex flex-1 items-center justify-center gap-1 rounded-full px-2 py-3 text-sm font-bold sm:py-2 ${
                     perfectMode === "table" ? "bg-amber-800 text-white shadow" : "text-gray-600 hover:bg-white"
                   }`}
                 >
