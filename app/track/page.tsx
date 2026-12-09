@@ -9,6 +9,10 @@ import {
   type SupabaseOrder,
 } from "../../lib/supabase-orders";
 import {
+  createServiceRequest,
+  fetchActiveServiceRequests,
+} from "../../lib/supabase-requests";
+import {
   Coffee,
   Receipt,
   ChefHat,
@@ -295,20 +299,34 @@ export default function TrackPage() {
   // ---- Call Staff button (DINE-IN) ----
   const [staffCalled, setStaffCalled] = useState(false);
 
-  // ---- Service buttons — Pani / Bill / Table saaf (DINE-IN ONLY) ----
+  // ---- Service buttons — Pani / Bill / Table saaf / Waiter ko bulao (DINE-IN ONLY) ----
   // Request localStorage "abusum_service_requests" me save hoti hai —
   // kitchen aur counter screen har 2 second me parhte hain, "Ho gaya" dabate hi
   // request khatam ho jati hai aur yahan button wapas normal ho jata hai.
   // Supabase ki zaroorat nahi — localStorage se hi kaam chalta hai.
-  type ServiceType = "water" | "bill" | "clean";
+  type ServiceType = "water" | "bill" | "clean" | "come";
   const SERVICE_LABELS: Record<ServiceType, string> = {
     water: "Need Water",
     bill: "Need Bill",
     clean: "Clean Table",
+    come: "Call Waiter",
   };
   const [sentServices, setSentServices] = useState<ServiceType[]>([]);
   useEffect(() => {
-    const refresh = () => {
+    let alive = true;
+    const refresh = async () => {
+      // Supabase pehle — doosre device ki kitchen/counter me bhi request jayegi
+      const rows = await fetchActiveServiceRequests();
+      if (!alive) return;
+      if (rows) {
+        const mine = rows
+          .filter((r) => r.table_number === tableNum && typeof r.type === "string")
+          .map((r) => r.type as ServiceType)
+          .filter((t: ServiceType) => t === "water" || t === "bill" || t === "clean" || t === "come");
+        setSentServices(mine);
+        return;
+      }
+      // Supabase nahi — localStorage wali purani list
       try {
         const raw = localStorage.getItem("abusum_service_requests");
         const list = raw ? JSON.parse(raw) : null;
@@ -319,18 +337,25 @@ export default function TrackPage() {
         const mine = list
           .filter((r: any) => r && Number(r.table) === tableNum && typeof r.type === "string")
           .map((r: any) => r.type as ServiceType)
-          .filter((t: ServiceType) => t === "water" || t === "bill" || t === "clean");
+          .filter((t: ServiceType) => t === "water" || t === "bill" || t === "clean" || t === "come");
         setSentServices(mine);
       } catch {
         // localStorage na chale to buttons normal rehne do
       }
     };
     refresh();
-    const id = setInterval(refresh, 2000);
-    return () => clearInterval(id);
+    const id = setInterval(() => {
+      void refresh();
+    }, 2000);
+    return () => {
+      alive = false;
+      clearInterval(id);
+    };
   }, [tableNum]);
 
   const sendServiceRequest = (type: ServiceType) => {
+    // Supabase me bhi bhejo — doosre device ki kitchen/counter me bhi aaye (orders ki tarah)
+    void createServiceRequest(tableNum, type);
     try {
       const raw = localStorage.getItem("abusum_service_requests");
       const list = raw ? JSON.parse(raw) : null;
@@ -691,17 +716,17 @@ export default function TrackPage() {
           </div>
         )}
 
-        {/* ============ SERVICE BUTTONS — Pani / Bill / Table saaf — DINE-IN ONLY ============ */}
+        {/* ============ SERVICE BUTTONS — Pani / Bill / Table saaf / Waiter ko bulao — DINE-IN ONLY ============ */}
         {isDineIn && (
           <div className="mt-6 rounded-2xl bg-white p-4 shadow-md sm:p-6">
             <h2 className="text-xl font-bold">Need Anything Else?</h2>
             <p className="mt-1 text-sm text-gray-500">
               Tap a button — staff will know right away.
             </p>
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {(["water", "bill", "clean"] as ServiceType[]).map((t) => {
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {(["water", "bill", "clean", "come"] as ServiceType[]).map((t) => {
                 const sent = sentServices.includes(t);
-                const Icon = t === "water" ? Droplets : t === "bill" ? Receipt : Sparkles;
+                const Icon = t === "water" ? Droplets : t === "bill" ? Receipt : t === "come" ? Hand : Sparkles;
                 return (
                   <button
                     key={t}

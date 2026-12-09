@@ -97,6 +97,31 @@ function MenuContent() {
   // ---- Spice level — har item ki apni pasand, Add karte waqt save hoti hai ----
   const [spice, setSpice] = useState<Record<number, string>>({});
 
+  // Cheeni ki pasand localStorage me bhi save karo — cart page order ke waqt
+  // kitchen ko batayega (menu aur cart alag pages hain, is liye yahan se likhna parta hai).
+  const pickSpice = (id: number, level: string) => {
+    setSpice((prev) => ({ ...prev, [id]: level }));
+    try {
+      const raw = localStorage.getItem("abusum_sugar");
+      const map = raw ? JSON.parse(raw) : {};
+      const next = { ...(map && typeof map === "object" ? map : {}), [id]: level };
+      localStorage.setItem("abusum_sugar", JSON.stringify(next));
+    } catch {
+      // localStorage na chale to bhi menu chalta rahe
+    }
+  };
+  // Wapas aao to pehle chuni hui cheeni wapas dikhao
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("abusum_sugar");
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === "object") setSpice(parsed);
+    } catch {
+      // ignore
+    }
+  }, []);
+
   // ---- Cart localStorage se parho — khaali ho to cart bhi khaali karo ----
   const restoreCartFromStorage = () => {
     try {
@@ -379,7 +404,7 @@ function MenuContent() {
                         {SPICE_LEVELS.map((level) => (
                           <button
                             key={level}
-                            onClick={() => setSpice((prev) => ({ ...prev, [item.id]: level }))}
+                            onClick={() => pickSpice(item.id, level)}
                             className={`flex-1 rounded-full px-2 py-3 text-sm font-bold sm:py-1.5 ${
                               chosenSpice === level
                                 ? "bg-amber-800 text-white"

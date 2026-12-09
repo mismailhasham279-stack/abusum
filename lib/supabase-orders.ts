@@ -25,6 +25,7 @@ export type OrderItem = {
   qty: number;
   price: number;
   img?: string;
+  sugar?: string; // Cheeni — "Less" / "Extra" (menu se chuna; "Normal" default, nahi aata)
 };
 
 export type SupabaseOrder = {
@@ -41,6 +42,7 @@ export type SupabaseOrder = {
   status: OrderStatus;
   pickup_time: string | null;
   order_code: string | null;
+  instructions: string | null; // Cart wali "Special instructions" note (poore order ke liye)
 };
 
 // ---- Is device ka order — cart/counter push karte waqt save hota hai ----
@@ -73,19 +75,52 @@ export function clearStoredOrderId(): void {
   }
 }
 
-export function getDismissedOrderId(): string | null {
+// ---- Kitchen ne jin orders ko "Remove Karo" se hataya — dobara na dikhen ----
+// (Aik se zyada ho sakte hain, is liye poora set save hota hai.)
+export function getDismissedOrderIds(): Set<string> {
   try {
-    return localStorage.getItem(DISMISSED_KEY);
+    const raw = localStorage.getItem(DISMISSED_KEY);
+    if (!raw) return new Set();
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed)) {
+      return new Set(parsed.filter((x): x is string => typeof x === "string"));
+    }
+    // Purana format — aik id seedhi likhi hui
+    return new Set([raw]);
   } catch {
-    return null;
+    return new Set();
   }
 }
 
 export function markOrderDismissed(id: string): void {
   try {
-    localStorage.setItem(DISMISSED_KEY, id);
+    const set = getDismissedOrderIds();
+    set.add(id);
+    localStorage.setItem(DISMISSED_KEY, JSON.stringify([...set]));
   } catch {
     // ignore
+  }
+}
+
+// ---- SAB live orders — kitchen par aik time par unlimited dikhane ke liye ----
+// Active: received / preparing / ready / served — cancelled bhi, taake kitchen
+// ko "ORDER CANCELLED" warning dikhe. Paid order yahan nahi aata (wo ho gaya).
+// Purana pehle (created_at ascending) — awaz bhi isi order me aati hai.
+// null = network fail (purani list hi rehne do); [] = koi active order nahi.
+export async function fetchActiveOrders(): Promise<SupabaseOrder[] | null> {
+  if (!supabase) return [];
+  try {
+    const { data, error } = await supabase
+      .from("abusum_orders")
+      .select("*")
+      .in("status", ["received", "preparing", "ready", "served", "cancelled"])
+      .order("created_at", { ascending: true });
+    if (error || !data) return null;
+    return (data as any[])
+      .map(parseOrder)
+      .filter((o): o is SupabaseOrder => o !== null);
+  } catch {
+    return null;
   }
 }
 
@@ -99,6 +134,7 @@ function parseOrder(row: any): SupabaseOrder | null {
       qty: Number(it?.qty) || 1,
       price: Number(it?.price) || 0,
       img: typeof it?.img === "string" ? it.img : undefined,
+      sugar: typeof it?.sugar === "string" ? it.sugar : undefined,
     }))
     .filter((it: OrderItem) => it.name);
   const s = String(row.status || "received");
@@ -120,6 +156,7 @@ function parseOrder(row: any): SupabaseOrder | null {
     status,
     pickup_time: typeof row.pickup_time === "string" ? row.pickup_time : null,
     order_code: typeof row.order_code === "string" ? row.order_code : null,
+    instructions: typeof row.instructions === "string" ? row.instructions : null,
   };
 }
 
@@ -133,6 +170,7 @@ export type CreateOrderInput = {
   total: number;
   pickupTime: string | null;
   orderCode: string | null;
+  instructions?: string | null; // Cart se aaye to note, counter se order ho to nahi hoti
 };
 
 // ---- Naya order Supabase me daalo — cart/counter se (fire-and-forget) ----
@@ -153,6 +191,7 @@ export async function createOrder(input: CreateOrderInput): Promise<SupabaseOrde
         status: "received",
         pickup_time: input.pickupTime,
         order_code: input.orderCode,
+        instructions: input.instructions ?? null,
       })
       .select()
       .single();

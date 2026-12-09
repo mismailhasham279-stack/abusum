@@ -23,9 +23,15 @@ import {
   Clock,
   Droplets,
   Sparkles,
+  Bell,
 } from "lucide-react";
 import ChatBox from "../../components/ChatBox";
 import { sendChatMessage } from "../../lib/supabase";
+import {
+  fetchActiveServiceRequests,
+  resolveServiceRequest,
+  subscribeToServiceRequests,
+} from "../../lib/supabase-requests";
 import {
   createOrder,
   fetchLatestActiveOrder,
@@ -89,13 +95,13 @@ const COUNTER_MENU = [
   { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
   { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
   { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/1PbWWqgKDBDorh525uecKaGZD21FGSoCeR.jpeg" },
+  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
   { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/EME9M9cSy9FvfHvcx2gMPkp1H5Dj4YaKufPRsAyon8Tf/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
   { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
   { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
@@ -188,11 +194,12 @@ type Customer = { name: string; phone: string; address: string; area: string; pi
 const EMPTY_CUSTOMER: Customer = { name: "", phone: "", address: "", area: "", pickupTime: "20" };
 
 type CustomerLiveOrder = {
-  items: { name: string; qty: number; price: number }[];
+  items: { name: string; qty: number; price: number; sugar?: string }[];
   mode: OrderMode;
   customer: Customer;
   status: string;
   table: number;
+  instructions: string | null;
 };
 
 function readCustomerLiveOrder(): CustomerLiveOrder | null {
@@ -206,9 +213,16 @@ function readCustomerLiveOrder(): CustomerLiveOrder | null {
         name: String(s.name || ""),
         qty: Number(s.qty) || 1,
         price: Number(s.price) || 0,
+        sugar: typeof s.sugar === "string" ? s.sugar : undefined,
       }))
       .filter((it: { name: string }) => it.name);
     if (items.length === 0) return null;
+    let instructions: string | null = null;
+    try {
+      instructions = localStorage.getItem("abusum_order_instructions") || null;
+    } catch {
+      // ignore
+    }
     const modeRaw = localStorage.getItem("abusum_order_mode");
     const mode: OrderMode =
       modeRaw === "takeaway" || modeRaw === "delivery" ? modeRaw : "dine-in";
@@ -232,7 +246,7 @@ function readCustomerLiveOrder(): CustomerLiveOrder | null {
     }
     const status = localStorage.getItem("abusum_order_status") || "received";
     const table = parseInt(localStorage.getItem("abusum_table") || "5", 10) || 5;
-    return { items, mode, customer, status, table };
+    return { items, mode, customer, status, table, instructions };
   } catch {
     return null;
   }
@@ -267,13 +281,14 @@ const statusPill = (s: LiveStatus) => {
 // ---- Service requests — customer ki table se Pani / Bill / Table saaf ----
 // localStorage "abusum_service_requests": [{ id, table, type, time }]
 // Track page se aati hain, kitchen/counter "Ho gaya" dabate hi khatam hoti hain.
-type ServiceType = "water" | "bill" | "clean";
-type ServiceRequest = { id: number; table: number; type: ServiceType; time: string };
+type ServiceType = "water" | "bill" | "clean" | "come";
+type ServiceRequest = { id: number | string; table: number; type: ServiceType; time: string };
 const SERVICE_KEY = "abusum_service_requests";
 const SERVICE_LABELS: Record<ServiceType, string> = {
   water: "Pani chahiye",
   bill: "Bill chahiye",
   clean: "Table saaf karo",
+  come: "Waiter ko bulao",
 };
 
 function readServiceRequests(): ServiceRequest[] {
@@ -284,7 +299,7 @@ function readServiceRequests(): ServiceRequest[] {
     return list.filter(
       (r: any) =>
         r && typeof r.id === "number" && Number(r.table) > 0 &&
-        (r.type === "water" || r.type === "bill" || r.type === "clean")
+        (r.type === "water" || r.type === "bill" || r.type === "clean" || r.type === "come")
     );
   } catch {
     return [];
@@ -307,7 +322,7 @@ export default function CounterPage() {
       if (!alive) return;
       if (row) {
         setCustomerOrder({
-          items: row.items.map((it) => ({ name: it.name, qty: it.qty, price: it.price })),
+          items: row.items.map((it) => ({ name: it.name, qty: it.qty, price: it.price, sugar: it.sugar })),
           mode: row.mode === "takeaway" || row.mode === "delivery" ? row.mode : "dine-in",
           customer: {
             name: row.customer_name || "",
@@ -318,6 +333,7 @@ export default function CounterPage() {
           },
           status: row.status === "paid" ? "served" : row.status,
           table: row.table_number ?? 5,
+          instructions: row.instructions ?? null,
         });
         return;
       }
@@ -353,16 +369,49 @@ export default function CounterPage() {
     };
   }, []);
 
-  // ---- Service requests — har 2 second me dobara parho ----
+  // ---- Service requests — Supabase pehle (phone se aaye to bhi dikhe), warna localStorage ----
   const [serviceRequests, setServiceRequests] = useState<ServiceRequest[]>([]);
   useEffect(() => {
-    const refresh = () => setServiceRequests(readServiceRequests());
+    let alive = true;
+    const refresh = async () => {
+      const rows = await fetchActiveServiceRequests();
+      if (!alive) return;
+      if (rows === null) {
+        setServiceRequests(readServiceRequests());
+        return;
+      }
+      setServiceRequests(
+        rows.map((r) => ({
+          id: r.id,
+          table: r.table_number,
+          type: (r.type === "water" || r.type === "bill" || r.type === "clean" || r.type === "come"
+            ? r.type
+            : "water") as ServiceType,
+          time: new Date(r.created_at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }),
+        }))
+      );
+    };
     refresh();
-    const id = setInterval(refresh, 2000);
-    return () => clearInterval(id);
+    const unsub = subscribeToServiceRequests(() => {
+      void refresh();
+    });
+    const id = setInterval(() => {
+      void refresh();
+    }, 2000);
+    return () => {
+      alive = false;
+      unsub();
+      clearInterval(id);
+    };
   }, []);
 
-  const doneServiceRequest = (id: number) => {
+  const doneServiceRequest = (id: number | string) => {
+    if (typeof id === "string") {
+      // Supabase wali request — resolve karo (doosre device par bhi khatam hogi)
+      void resolveServiceRequest(id);
+      setServiceRequests((prev) => prev.filter((r) => r.id !== id));
+      return;
+    }
     try {
       const next = readServiceRequests().filter((r) => r.id !== id);
       localStorage.setItem(SERVICE_KEY, JSON.stringify(next));
@@ -609,14 +658,27 @@ export default function CounterPage() {
               </div>
               <ul className="mt-5 space-y-2">
                 {customerOrder.items.map((it, i) => (
-                  <li key={i} className="flex justify-between border-b border-gray-100 pb-2">
-                    <span>
-                      {it.name} <span className="text-gray-500">× {it.qty}</span>
-                    </span>
-                    <span className="font-bold">₹ {it.price * it.qty}</span>
+                  <li key={i} className="flex items-start justify-between gap-3 border-b border-gray-100 pb-2">
+                    <div className="min-w-0">
+                      <p className="font-bold leading-snug">
+                        {it.name} <span className="font-normal text-gray-500">× {it.qty}</span>
+                      </p>
+                      {it.sugar && it.sugar !== "Normal" && (
+                        <span className="mt-1 inline-block rounded-full bg-amber-100 px-2 py-0.5 text-xs font-extrabold text-amber-800">
+                          Sugar: {it.sugar}
+                        </span>
+                      )}
+                    </div>
+                    <span className="shrink-0 font-bold">₹ {it.price * it.qty}</span>
                   </li>
                 ))}
               </ul>
+              {customerOrder.instructions && (
+                <div className="mt-3 rounded-xl bg-amber-50 px-3 py-2">
+                  <p className="text-xs font-extrabold uppercase tracking-wide text-amber-700">Kitchen Note</p>
+                  <p className="mt-0.5 text-sm font-bold leading-snug text-amber-900">{customerOrder.instructions}</p>
+                </div>
+              )}
               <p className="mt-4 flex justify-between text-lg font-bold">
                 <span>Total</span>
                 <span className="text-amber-800">₹ {customerTotal}</span>
@@ -651,6 +713,8 @@ export default function CounterPage() {
                         <Droplets className="h-6 w-6" />
                       ) : r.type === "bill" ? (
                         <Receipt className="h-6 w-6" />
+                      ) : r.type === "come" ? (
+                        <Bell className="h-6 w-6" />
                       ) : (
                         <Sparkles className="h-6 w-6" />
                       )}

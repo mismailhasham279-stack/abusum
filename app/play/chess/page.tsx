@@ -30,7 +30,7 @@ import {
 } from "../../../lib/supabase-chess";
 
 // ============================================================================
-// ABUSUM CHESS — Solo vs AI (Easy / Medium / Advance) + 2 Players (aik hi phone)
+// ABUSUM CHESS — Solo vs AI (Easy / Medium / Advance)
 //            + Table vs Table ONLINE (Supabase Realtime)
 // Paste target: app/play/chess/page.tsx  (folder: app/play/chess/)
 // Install pehle:  npm install chess.js   (pehle se installed hai — 1.4.0)
@@ -39,7 +39,6 @@ import {
 // ============================================================================
 // SCOPE (sach):
 // - Solo vs AI poora playable hai — difficulty par tap karo, game foran shuru.
-// - 2 Players: aik hi phone par, baari baari — White vs Black, dono human.
 // - Table vs Table ONLINE: aik table challenge banati hai (4-harf code), dosri
 //   table code daal kar join karti hai. Har chaal Supabase me save hoti hai aur
 //   dosri table ki screen par foran dikhti hai. Dono tables ko game ke doran
@@ -84,7 +83,7 @@ const PIECE_NAME: Record<string, string> = {
 };
 
 type DifficultyId = "easy" | "medium" | "advance";
-type GameMode = "ai" | "2p" | "online";
+type GameMode = "ai" | "online";
 type Screen = "menu" | "game" | "online";
 
 // ---- Sirf naam — koi lambi explanation nahi. Tap karo, game shuru. ----
@@ -426,9 +425,9 @@ export default function ChessPage() {
     if (gameResult || onlineResult) return;
     if (aiThinking) return;
     const g = gameRef.current;
-    // Solo me sirf White (aap) chal sakte ho; 2 Players me jis ki baari hai wo;
+    // Solo me sirf White (aap) chal sakte ho;
     // Online me sirf apna rang (White ya Black) — apni baari par.
-    const myColor = mode === "ai" ? "w" : mode === "online" ? (online?.myColor ?? "w") : g.turn();
+    const myColor = mode === "ai" ? "w" : (online?.myColor ?? "w");
     if (g.turn() !== myColor) return;
 
     // Pehle se selected piece par dobara tap — deselect karo
@@ -485,7 +484,7 @@ export default function ChessPage() {
     setLegalTargets([]);
   };
 
-  const startNewGame = (diff?: DifficultyId, m?: "ai" | "2p") => {
+  const startNewGame = (diff?: DifficultyId, m?: "ai") => {
     const d = diff || difficultyId;
     const newMode = m || mode;
     setDifficultyId(d);
@@ -501,7 +500,7 @@ export default function ChessPage() {
     setScreen("game");
   };
 
-  // ---- Undo — Solo me aik poora round (aap + AI), 2 Players me aik chaal ----
+  // ---- Undo — Solo me aik poora round (aap + AI) ----
   // Online me undo nahi — dosri table ki chaal wapas nahi ho sakti.
   const undoMove = () => {
     if (aiThinking) return;
@@ -626,16 +625,14 @@ export default function ChessPage() {
         : `Table ${online?.oppTable} ki baari — intezar karo`;
     }
     if (gameResult) {
-      if (gameResult === "checkmate-win")
-        return mode === "2p" ? `${turn === "b" ? "White" : "Black"} jeet gaya!` : "Checkmate — aap jeet gaye!";
-      if (gameResult === "checkmate-lose")
-        return mode === "2p" ? `${turn === "b" ? "White" : "Black"} jeet gaya!` : "Checkmate — AI jeet gaya.";
+      if (gameResult === "checkmate-win") return "Checkmate — aap jeet gaye!";
+      if (gameResult === "checkmate-lose") return "Checkmate — AI jeet gaya.";
       if (gameResult === "stalemate") return "Stalemate — draw ho gaya.";
       return "Draw ho gaya.";
     }
     if (isCheck) return turn === "w" ? "Check! White khatre me hai." : "Check! Black khatre me hai.";
-    if (turn === "w") return mode === "2p" ? "White ki baari" : "Aap ki baari — White";
-    return mode === "2p" ? "Black ki baari" : "AI ki baari — Black";
+    if (turn === "w") return "Aap ki baari — White";
+    return "AI ki baari — Black";
   };
 
   // ---- Board direction — Online me Black apni taraf se dekhta hai ----
@@ -652,8 +649,8 @@ export default function ChessPage() {
           <Link href="/" className="flex items-center gap-2 text-2xl font-bold text-amber-800">
             <img src="/abusum-logo-mark.jpg" alt="Abusum" className="h-10 w-10 rounded-full object-cover" /> Abusum
           </Link>
-          <Link href="/play" className="flex items-center gap-1 font-semibold hover:text-amber-800">
-            <ArrowLeft className="h-5 w-5" /> Back to Play Arena
+          <Link href="/track" className="flex items-center gap-1 font-semibold text-amber-800 hover:text-amber-900">
+            <Timer className="h-5 w-5" /> Track
           </Link>
         </div>
       </header>
@@ -698,21 +695,6 @@ export default function ChessPage() {
                 </button>
               ))}
             </div>
-
-            {/* ---- 2 Players — aik hi phone par, baari baari ---- */}
-            <button
-              onClick={() => startNewGame(undefined, "2p")}
-              className="mt-3 flex w-full touch-manipulation items-center justify-between rounded-2xl bg-gray-900 p-4 text-left text-white shadow-sm transition active:scale-[0.98] hover:bg-gray-800 sm:p-5"
-            >
-              <span className="flex items-center gap-3">
-                <Users className="h-6 w-6 sm:h-7 sm:w-7" />
-                <span>
-                  <span className="block text-xl font-extrabold sm:text-2xl">Vs Friend — 2 Players</span>
-                  <span className="block text-sm font-semibold text-gray-300">Aik hi phone par — baari baari</span>
-                </span>
-              </span>
-              <ChevronRight className="h-6 w-6 shrink-0 text-gray-400" />
-            </button>
 
             {/* ---- Table vs Table — ONLINE ---- */}
             <button
@@ -853,16 +835,14 @@ export default function ChessPage() {
               <h1 className="flex items-center justify-center gap-2 text-xl font-extrabold sm:text-2xl">
                 <Swords className="h-6 w-6 text-amber-800" />
                 Chess —{" "}
-                {mode === "2p" ? "2 Players" : mode === "online" ? "Table vs Table" : difficulty.name}
+                {mode === "online" ? "Table vs Table" : difficulty.name}
               </h1>
               <p className="mt-1 text-sm text-gray-600">
                 {mode === "online"
                   ? `Table ${tableNum} vs Table ${online?.oppTable} · Aap ${
                       online?.myColor === "w" ? "White" : "Black"
                     } ho`
-                  : mode === "2p"
-                    ? `Table ${tableNum} · White vs Black — baari baari`
-                    : `Table ${tableNum} · Aap White ho · AI Black hai`}
+                  : `Table ${tableNum} · Aap White ho · AI Black hai`}
               </p>
               <p className={`mt-2 font-bold ${isCheck && !gameResult && !onlineResult ? "text-red-600" : "text-gray-700"}`}>
                 {getStatusText()}
@@ -892,9 +872,7 @@ export default function ChessPage() {
                   ? online?.myColor === "w"
                     ? "Aap"
                     : `Table ${online?.oppTable}`
-                  : mode === "2p"
-                    ? "White"
-                    : "Aap"}{" "}
+                  : "Aap"}{" "}
                 ne pakri:{" "}
                 <span className="text-lg leading-none">
                   {capturedByWhite.length > 0
@@ -907,9 +885,7 @@ export default function ChessPage() {
                   ? online?.myColor === "b"
                     ? "Aap"
                     : `Table ${online?.oppTable}`
-                  : mode === "2p"
-                    ? "Black"
-                    : "AI"}{" "}
+                  : "AI"}{" "}
                 ne pakri:{" "}
                 <span className="text-lg leading-none">
                   {capturedByBlack.length > 0
@@ -1038,11 +1014,7 @@ export default function ChessPage() {
               <>
                 {gameResult === "checkmate-win" && (
                   <div className="mt-4 rounded-3xl bg-green-100 p-5 text-center shadow-md">
-                    {mode === "2p" ? (
-                      <p className="text-xl font-extrabold text-green-700">
-                        {turn === "b" ? "White" : "Black"} jeet gaya!
-                      </p>
-                    ) : rewardWon ? (
+                    {rewardWon ? (
                       <>
                         <p className="flex items-center justify-center gap-2 text-2xl font-extrabold text-green-700">
                           <Sparkles className="h-7 w-7" /> Congratulations! 10% off lag gaya!
@@ -1059,16 +1031,10 @@ export default function ChessPage() {
                 )}
                 {gameResult === "checkmate-lose" && (
                   <div className="mt-4 rounded-3xl bg-red-50 p-5 text-center shadow-md">
-                    {mode === "2p" ? (
-                      <p className="text-xl font-extrabold text-red-700">
-                        {turn === "b" ? "White" : "Black"} jeet gaya!
-                      </p>
-                    ) : (
-                      <>
-                        <p className="text-xl font-extrabold text-red-700">Checkmate — AI jeet gaya.</p>
-                        <p className="mt-1 text-sm text-red-700">Koi baat nahi — dobara khelo!</p>
-                      </>
-                    )}
+                    <>
+                      <p className="text-xl font-extrabold text-red-700">Checkmate — AI jeet gaya.</p>
+                      <p className="mt-1 text-sm text-red-700">Koi baat nahi — dobara khelo!</p>
+                    </>
                   </div>
                 )}
                 {(gameResult === "stalemate" || gameResult === "draw") && (

@@ -113,13 +113,63 @@ function orderNowTime(): string {
   return new Date().toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 }
 
+// Menu se chuni hui cheeni — { menuId: "Less" | "Extra" } (sirf Less/Extra kitchen ko dikhegi)
+function readSugarMap(): Record<string, string> {
+  try {
+    const raw = localStorage.getItem("abusum_sugar");
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object") return {};
+    const out: Record<string, string> = {};
+    for (const [key, val] of Object.entries(parsed)) {
+      const m = MENU.find((x) => x.id === Number(key));
+      if (m && (val === "Less" || val === "Extra")) out[m.name] = val as string;
+    }
+    return out;
+  } catch {
+    return {};
+  }
+}
+
 function resetOrderState() {
   try {
     // Order place ho gaya — cart ka snapshot "placed order" me save karo, phir cart khaali karo
     // (Kitchen / Track / Payment / Counter ab placed order parhte hain — menu/cart phir se khaali dikhenge)
     clearStoredOrderId(); // Naya order — purani Supabase order id hatao
     const rawCart = localStorage.getItem("abusum_cart");
-    if (rawCart) localStorage.setItem("abusum_placed_order", rawCart);
+    if (rawCart) {
+      // Cheeni bhi snapshot me daalo — kitchen ko pata chale konsi chai me Less/Extra cheeni hai
+      try {
+        const arr = JSON.parse(rawCart);
+        if (Array.isArray(arr)) {
+          const sugarMap = readSugarMap();
+          const enriched = arr.map((s: any) => {
+            const sugar = typeof s?.name === "string" ? sugarMap[s.name] : undefined;
+            return sugar ? { ...s, sugar } : s;
+          });
+          localStorage.setItem("abusum_placed_order", JSON.stringify(enriched));
+        } else {
+          localStorage.setItem("abusum_placed_order", rawCart);
+        }
+      } catch {
+        localStorage.setItem("abusum_placed_order", rawCart);
+      }
+    }
+    // Special instructions — placed order ke liye save karo, draft saaf karo
+    try {
+      const note = localStorage.getItem("abusum_instructions") || "";
+      if (note.trim()) localStorage.setItem("abusum_order_instructions", note);
+      else localStorage.removeItem("abusum_order_instructions");
+      localStorage.removeItem("abusum_instructions");
+    } catch {
+      // ignore
+    }
+    // Cheeni ki pasand agle order ke liye saaf karo (placed order me ja chuki hai)
+    try {
+      localStorage.removeItem("abusum_sugar");
+    } catch {
+      // ignore
+    }
     localStorage.removeItem("abusum_cart");
     // Place Order ki nayi nishani — kitchen isi se pehchanta hai ke naya order aaya (har dafa naya waqt)
     localStorage.setItem("abusum_order_placed_at", String(Date.now()));
@@ -158,10 +208,17 @@ async function pushOrderToSupabase(mode: OrderMode, customer: Customer, table: n
         qty: Number(s.qty) || 1,
         price: Number(s.price) || 0,
         img: typeof s.img === "string" ? s.img : undefined,
+        sugar: typeof s.sugar === "string" ? s.sugar : undefined,
       }))
       .filter((it: { name: string }) => it.name);
     if (items.length === 0) return;
     const total = items.reduce((sum, it) => sum + it.price * it.qty, 0);
+    let instructions: string | null = null;
+    try {
+      instructions = localStorage.getItem("abusum_order_instructions") || null;
+    } catch {
+      // ignore
+    }
     const row = await createOrder({
       tableNumber: mode === "dine-in" ? table : null,
       mode,
@@ -173,6 +230,7 @@ async function pushOrderToSupabase(mode: OrderMode, customer: Customer, table: n
           : null,
       items,
       total,
+      instructions,
       pickupTime: mode === "takeaway" ? customer.pickupTime || null : null,
       orderCode: "A" + String(Date.now()).slice(-4),
     });
@@ -218,6 +276,15 @@ function CartContent() {
   const [cart, setCart] = useState(INITIAL_CART);
   const [table, setTable] = useState(tableFromUrl);
   const [instructions, setInstructions] = useState("");
+  // Note wapas aao to pehle likhi hui note wapas dikhao (menu par ja kar wapas aane par bhi)
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("abusum_instructions");
+      if (saved) setInstructions(saved);
+    } catch {
+      // ignore
+    }
+  }, []);
 
   // ---- Customer details — Takeaway / Delivery ke liye ----
   const [customer, setCustomer] = useState<Customer>(EMPTY_CUSTOMER);
@@ -462,7 +529,14 @@ function CartContent() {
               </h2>
               <textarea
                 value={instructions}
-                onChange={(e) => setInstructions(e.target.value)}
+                onChange={(e) => {
+                  setInstructions(e.target.value);
+                  try {
+                    localStorage.setItem("abusum_instructions", e.target.value);
+                  } catch {
+                    // ignore
+                  }
+                }}
                 placeholder="e.g. less sugar, extra strong, less ice..."
                 rows={3}
                 className="mt-4 w-full rounded-2xl border-2 border-gray-200 p-3 outline-none focus:border-amber-800"
