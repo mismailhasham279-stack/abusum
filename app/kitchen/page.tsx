@@ -379,13 +379,23 @@ let voiceWaiting = false;
 let currentAudio: HTMLAudioElement | null = null;
 
 // ---- Browser ki awaz se bolo (MP3 na mile to fallback) ----
-function speakUtterance(msg: VoiceMsg, onDone: () => void) {
+// tries: voices load hone ka wait sirf 3 dafa (taqreeban 2.4 second) — us ke baad
+// is awaz ko chhor do aur queue ko aage badhao. Warna aik awaz (jis ki voices
+// kabhi load na hon) poori queue ko hamesha ke liye rok deti hai — na Test Awaz
+// bajti hai, na naye orders ki awaz aati hai.
+function speakUtterance(msg: VoiceMsg, onDone: () => void, tries = 0) {
   try {
     const voices = cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
     if (voices.length === 0) {
       // Voices abhi load nahi hui — thora ruko, phir dobara koshish karo
       // (Pehle event AUR timeout dono retry karte thay — pehli awaz do dafa bolti thi.
       // Ab sirf aik retry: jo pehle aaye — voices load ho ya 800ms guzar jaye.)
+      if (tries >= 3) {
+        // 3 dafa wait kar liya, voices phir bhi nahi aayi — is awaz ko chhoro,
+        // queue ko aage badhao (warna sab awazein hamesha ke liye ruk jati hain)
+        onDone();
+        return;
+      }
       if (!voiceWaiting) {
         voiceWaiting = true;
         let retried = false;
@@ -393,7 +403,7 @@ function speakUtterance(msg: VoiceMsg, onDone: () => void) {
           if (retried) return;
           retried = true;
           voiceWaiting = false;
-          speakUtterance(msg, onDone);
+          speakUtterance(msg, onDone, tries + 1);
         };
         window.speechSynthesis.addEventListener("voiceschanged", retry, { once: true });
         setTimeout(retry, 800);
