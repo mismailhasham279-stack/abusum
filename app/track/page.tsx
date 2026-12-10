@@ -312,6 +312,9 @@ export default function TrackPage() {
     come: "Call Waiter",
   };
   const [sentServices, setSentServices] = useState<ServiceType[]>([]);
+  // ---- 30 second ka wait — button dabane ke baad 30 second tak "Sent ✓" rehta hai,
+  // phir dobara dab sakta hai (staff ne "Ho gaya" na bhi kiya ho) ----
+  const [cooldownUntil, setCooldownUntil] = useState<Partial<Record<ServiceType, number>>>({});
   useEffect(() => {
     let alive = true;
     const refresh = async () => {
@@ -354,22 +357,26 @@ export default function TrackPage() {
   }, [tableNum]);
 
   const sendServiceRequest = (type: ServiceType) => {
-    // Supabase me bhi bhejo — doosre device ki kitchen/counter me bhi aaye (orders ki tarah)
-    void createServiceRequest(tableNum, type);
+    // 30 second ka wait abhi chal raha ho to dobara mat bhejo (double-click se bhi)
+    if (Date.now() < (cooldownUntil[type] ?? 0)) return;
+    setCooldownUntil((prev) => ({ ...prev, [type]: Date.now() + 30000 }));
+    // Supabase me bhi bhejo — force: purani active request khatam kar ke nayi bhejo,
+    // taake kitchen me dobara awaz + fresh request aaye (30 second baad dobara dabane par)
+    void createServiceRequest(tableNum, type, true);
     try {
       const raw = localStorage.getItem("abusum_service_requests");
       const list = raw ? JSON.parse(raw) : null;
       const arr = Array.isArray(list) ? list : [];
-      const exists = arr.some(
-        (r: any) => r && Number(r.table) === tableNum && r.type === type
+      // Purani entry hatao, nayi daalo (naya id — kitchen dobara awaz karega)
+      const next = arr.filter(
+        (r: any) => !(r && Number(r.table) === tableNum && r.type === type)
       );
-      if (exists) return; // pehle se bheji hui hai — dobara mat bhejo
-      arr.push({ id: Date.now(), table: tableNum, type, time: nowTime() });
-      localStorage.setItem("abusum_service_requests", JSON.stringify(arr));
-      setSentServices((prev) => [...prev, type]);
+      next.push({ id: Date.now(), table: tableNum, type, time: nowTime() });
+      localStorage.setItem("abusum_service_requests", JSON.stringify(next));
+      setSentServices((prev) => (prev.includes(type) ? prev : [...prev, type]));
     } catch {
       // localStorage na chale to bhi button dabane ka asar dikhao
-      setSentServices((prev) => [...prev, type]);
+      setSentServices((prev) => (prev.includes(type) ? prev : [...prev, type]));
     }
   };
 
@@ -726,20 +733,24 @@ export default function TrackPage() {
             <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
               {(["water", "bill", "clean", "come"] as ServiceType[]).map((t) => {
                 const sent = sentServices.includes(t);
+                // 30 second ka wait khatm ho to button dobara dab sakta hai
+                // (request abhi active ho to bhi — har 2 second refresh hota hai, is liye
+                // wait khatm hote hi button khud wapas normal ho jayega)
+                const cooling = sent && Date.now() < (cooldownUntil[t] ?? 0);
                 const Icon = t === "water" ? Droplets : t === "bill" ? Receipt : t === "come" ? Hand : Sparkles;
                 return (
                   <button
                     key={t}
                     onClick={() => sendServiceRequest(t)}
-                    disabled={sent}
+                    disabled={cooling}
                     className={`flex flex-col items-center gap-1 rounded-2xl px-2 py-4 text-[13px] font-bold sm:text-sm ${
-                      sent
+                      cooling
                         ? "bg-green-100 text-green-700"
                         : "bg-amber-50 text-amber-900 hover:bg-amber-100"
                     }`}
                   >
                     <Icon className="h-6 w-6" />
-                    {sent ? "Sent ✓" : SERVICE_LABELS[t]}
+                    {cooling ? "Sent ✓" : SERVICE_LABELS[t]}
                   </button>
                 );
               })}

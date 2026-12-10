@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChefHat, Clock, Flame, Check, BellRing, Bell, Trash2, Volume2, VolumeX, Timer, AlertTriangle, Droplets, Sparkles, Receipt, LayoutDashboard } from "lucide-react";
 import ChatBox from "../../components/ChatBox";
+import { isSupabaseConfigured } from "../../lib/supabase";
 import {
   fetchActiveOrders,
   getDismissedOrderIds,
@@ -383,20 +384,19 @@ function speakUtterance(msg: VoiceMsg, onDone: () => void) {
     const voices = cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
     if (voices.length === 0) {
       // Voices abhi load nahi hui — thora ruko, phir dobara koshish karo
+      // (Pehle event AUR timeout dono retry karte thay — pehli awaz do dafa bolti thi.
+      // Ab sirf aik retry: jo pehle aaye — voices load ho ya 800ms guzar jaye.)
       if (!voiceWaiting) {
         voiceWaiting = true;
-        window.speechSynthesis.addEventListener(
-          "voiceschanged",
-          () => {
-            voiceWaiting = false;
-            speakUtterance(msg, onDone);
-          },
-          { once: true }
-        );
-        setTimeout(() => {
+        let retried = false;
+        const retry = () => {
+          if (retried) return;
+          retried = true;
           voiceWaiting = false;
           speakUtterance(msg, onDone);
-        }, 800);
+        };
+        window.speechSynthesis.addEventListener("voiceschanged", retry, { once: true });
+        setTimeout(retry, 800);
       }
       return;
     }
@@ -431,14 +431,25 @@ function playAudioChain(msg: VoiceMsg, idx: number) {
   try {
     const audio = new Audio(encodeURI(list[idx])); // naam me space hai ("TABLE FIVE.mp3") — encode karo
     currentAudio = audio; // chalte hue delete na ho
-    audio.onended = () => {
+    // 404 par error event AUR play() ka reject DONO aate hain — bina guard ke chain
+    // do dafa chalti hai (aik hi MP3 do dafa bajti, ya browser awaz do dafa bolti).
+    let settled = false;
+    const next = () => {
+      if (settled) return;
+      settled = true;
+      playAudioChain(msg, idx + 1);
+    };
+    const done = () => {
+      if (settled) return;
+      settled = true;
       voiceQueue.shift();
       voiceBusy = false;
       processVoiceQueue();
     };
-    audio.onerror = () => playAudioChain(msg, idx + 1);
+    audio.onended = done;
+    audio.onerror = next;
     if (idx === 0 && msg.beep) playBeep();
-    audio.play().catch(() => playAudioChain(msg, idx + 1));
+    audio.play().catch(next);
   } catch {
     playAudioChain(msg, idx + 1);
   }
@@ -1177,10 +1188,12 @@ export default function KitchenPage() {
             ]);
             // ---- Naya order aaya? — SIRF Place Order ki nayi nishani (placedAt) ya pehli dafa dikha ----
             // (Table number ya quantity badalne se kabhi awaz nahi aani chahiye — wo order nahi hai)
+            // Supabase on ho to yahan NA bolo — row aate hi upar wali Supabase branch
+            // aik dafa bolegi. Warna aik hi order do dafa bolta hai (pehle local, phir row).
             const hadLive = prevLiveRef.current;
             const isNewOrder =
               s === "received" && ((placedAt !== "" && placedAt !== prevPlacedAtRef.current) || !hadLive);
-            if (isNewOrder) {
+            if (isNewOrder && !isSupabaseConfigured) {
               alertNewOrder(localTable, localMode);
             }
             prevLiveRef.current = true;

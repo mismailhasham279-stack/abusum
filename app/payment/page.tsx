@@ -269,8 +269,9 @@ function PaymentContent() {
     if (isOnline) {
       // QR se pay kiya — ab success screen + feedback form dikhao
       setPaymentDone(true);
-    } else if (method === "cash") {
-      // Cash — naram thank-you card dikhao
+    } else if (method === "cash" || method === "card") {
+      // Cash / Card — payment counter/table par hoti hai, abhi "Order Confirm!" dikhao.
+      // (Card pehle track page par wapas bhejta tha — wo bug tha.)
       setCashDone(true);
     } else {
       router.push(trackHref);
@@ -297,7 +298,7 @@ function PaymentContent() {
     setFeedbackSubmitted(true);
   };
 
-  // ============ CASH SUCCESS STATE — Cash + Payment Done ============
+  // ============ CASH / CARD SUCCESS STATE — Cash ya Card + Confirm ============
   if (cashDone) {
     return (
       <div className="min-h-screen bg-white text-gray-900">
@@ -316,10 +317,10 @@ function PaymentContent() {
           <p className="mt-3 text-lg text-gray-600">
             Order #25 ·{" "}
             {isDineIn
-              ? `Table ${table} · Cash on Table`
+              ? `Table ${table} · ${methodLabel}`
               : mode === "takeaway"
-                ? "Takeaway · Cash on Pickup"
-                : "Delivery · Cash on Delivery"}{" "}
+                ? `Takeaway · ${methodLabel}`
+                : `Delivery · ${methodLabel}`}{" "}
             · ₹ {total}
           </p>
 
@@ -334,25 +335,33 @@ function PaymentContent() {
             <Coffee className="mx-auto h-10 w-10 text-[#c9a227]" />
             <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
             <p className="mt-2 text-amber-100">
-              Aapka payment mil gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
+              Aapka order confirm ho gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
             </p>
           </div>
 
-          {/* Naram thank-you card — mode ke hisab se */}
+          {/* Naram thank-you card — mode ke hisab se (Cash ya Card) */}
           <div className="mt-6 rounded-2xl bg-green-50 p-6">
             <p className="text-xl font-extrabold text-green-800">
-              {isDineIn
-                ? "Pay cash at the table — Dhanyavaad!"
-                : mode === "takeaway"
-                  ? "Pay cash at the counter — Dhanyavaad!"
-                  : "Pay cash to the rider — Dhanyavaad!"}
+              {method === "card"
+                ? "Pay by card — Dhanyavaad!"
+                : isDineIn
+                  ? "Pay cash at the table — Dhanyavaad!"
+                  : mode === "takeaway"
+                    ? "Pay cash at the counter — Dhanyavaad!"
+                    : "Pay cash to the rider — Dhanyavaad!"}
             </p>
             <p className="mt-2 text-green-800">
-              {isDineIn
-                ? `Order is served — staff will collect cash at the table. Keep ₹ ${total} ready.`
-                : mode === "takeaway"
-                  ? `Order is confirmed — being made. Once ready, show Order #25 at the counter and pay cash — keep ₹ ${total} ready.`
-                  : `Order is confirmed — being made. Pay cash when the rider arrives — keep ₹ ${total} ready.`}
+              {method === "card"
+                ? isDineIn
+                  ? `Order is served — staff will bring the card machine to the table. Keep ₹ ${total} ready.`
+                  : mode === "takeaway"
+                    ? `Order is confirmed — being made. Once ready, show Order #25 at the counter and pay by card machine — keep ₹ ${total} ready.`
+                    : `Order is confirmed — being made. Pay by card machine when the rider arrives — keep ₹ ${total} ready.`
+                : isDineIn
+                  ? `Order is served — staff will collect cash at the table. Keep ₹ ${total} ready.`
+                  : mode === "takeaway"
+                    ? `Order is confirmed — being made. Once ready, show Order #25 at the counter and pay cash — keep ₹ ${total} ready.`
+                    : `Order is confirmed — being made. Pay cash when the rider arrives — keep ₹ ${total} ready.`}
             </p>
           </div>
 

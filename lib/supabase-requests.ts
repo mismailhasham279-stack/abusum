@@ -22,8 +22,10 @@ function parseRequest(row: any): ServiceRequestRow | null {
 }
 
 // ---- Nayi request bhejo — track page se (fire-and-forget) ----
-// Pehle se active wahi (table, type) ho to dobara nahi bhejta.
-export async function createServiceRequest(table: number, type: string): Promise<ServiceRequestRow | null> {
+// Pehle se active wahi (table, type) ho to dobara nahi bhejta — siwaaye force ke:
+// 30 second baad dobara dabane par purani request khatam kar ke nayi bhejta hai,
+// taake kitchen me dobara awaz aaye.
+export async function createServiceRequest(table: number, type: string, force = false): Promise<ServiceRequestRow | null> {
   if (!supabase) return null;
   try {
     const { data: existing } = await supabase
@@ -33,7 +35,16 @@ export async function createServiceRequest(table: number, type: string): Promise
       .eq("type", type)
       .eq("status", "active")
       .limit(1);
-    if (existing && existing.length > 0) return null; // pehle se bheji hui hai
+    if (existing && existing.length > 0) {
+      if (!force) return null; // pehle se bheji hui hai
+      // Force: purani active request khatam karo, phir nayi bhejo
+      await supabase
+        .from("abusum_service_requests")
+        .update({ status: "resolved", resolved_at: new Date().toISOString() })
+        .eq("table_number", table)
+        .eq("type", type)
+        .eq("status", "active");
+    }
     const { data, error } = await supabase
       .from("abusum_service_requests")
       .insert({ table_number: table, type, status: "active" })
