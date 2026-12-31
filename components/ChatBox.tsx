@@ -32,20 +32,66 @@ export default function ChatBox({
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
-  const bottomRef = useRef<HTMLDivElement | null>(null);
+  const [showNewPill, setShowNewPill] = useState(false);
+  const scrollRef = useRef<HTMLDivElement | null>(null);
+  // User neeche ke qareeb hai ya purane message parhne upar gaya hai
+  const nearBottomRef = useRef(true);
+  const lastMsgIdRef = useRef<number | null>(null);
+  const firstLoadRef = useRef(true);
+  const forceScrollRef = useRef(false);
 
-  // Neeche scroll karo — naya message aaye to
-  useEffect(() => {
+  const scrollToBottom = (smooth: boolean) => {
+    const el = scrollRef.current;
+    if (!el) return;
     try {
-      bottomRef.current?.scrollIntoView({ behavior: "smooth" });
+      el.scrollTo({ top: el.scrollHeight, behavior: smooth ? "smooth" : "auto" });
     } catch {
-      // scroll na ho to bhi chat chalta rahe
+      el.scrollTop = el.scrollHeight;
     }
+    nearBottomRef.current = true;
+    setShowNewPill(false);
+  };
+
+  // Auto-scroll SIRF jab waqai naya message aaye AUR user pehle se
+  // neeche ke qareeb ho. Purane message parhne upar gaya ho to use
+  // neeche nahi kheenchna — "New message" wala button dikha do.
+  // (Polling har 2 second me list dobara laati hai, us par scroll nahi hoga.)
+  useEffect(() => {
+    if (messages.length === 0) return;
+    const lastId = messages[messages.length - 1].id;
+    const isNew = lastId !== lastMsgIdRef.current;
+    lastMsgIdRef.current = lastId;
+    if (!isNew) return;
+    if (firstLoadRef.current) {
+      firstLoadRef.current = false;
+      scrollToBottom(false);
+      return;
+    }
+    if (forceScrollRef.current || nearBottomRef.current) {
+      forceScrollRef.current = false;
+      scrollToBottom(true);
+    } else {
+      setShowNewPill(true);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [messages]);
+
+  const onScrollBox = () => {
+    const el = scrollRef.current;
+    if (!el) return;
+    const gap = el.scrollHeight - el.scrollTop - el.clientHeight;
+    nearBottomRef.current = gap <= 120;
+    if (nearBottomRef.current) setShowNewPill(false);
+  };
 
   // History + Realtime + 2 second polling fallback
   useEffect(() => {
     if (!isSupabaseConfigured) return;
+    // Table badli — nayi chat neeche se khulegi, purana pill saaf
+    firstLoadRef.current = true;
+    lastMsgIdRef.current = null;
+    nearBottomRef.current = true;
+    setShowNewPill(false);
     let alive = true;
     const load = async () => {
       const list = await fetchChatHistory(tableNumber);
@@ -82,8 +128,12 @@ export default function ChatBox({
       billTotal: null,
     });
     setSending(false);
-    if (res.ok) setInput("");
-    else setError(res.error || "Message not sent — try again.");
+    if (res.ok) {
+      setInput("");
+      // Apna bheja hua message hamesha neeche dikhao
+      forceScrollRef.current = true;
+      scrollToBottom(true);
+    } else setError(res.error || "Message not sent — try again.");
   };
 
   // ---- Supabase connect nahi hai — fake chat kabhi nahi dikhana ----
@@ -120,7 +170,8 @@ export default function ChatBox({
       </div>
 
       {/* Messages */}
-      <div className="h-80 overflow-y-auto px-4 py-4">
+      <div className="relative">
+      <div ref={scrollRef} onScroll={onScrollBox} className="h-80 overflow-y-auto px-4 py-4">
         {messages.length === 0 ? (
           <p className="mt-10 text-center text-sm text-gray-500">
             No messages yet — write the first message!
@@ -149,17 +200,31 @@ export default function ChatBox({
                       mine ? "bg-amber-800 text-white" : "bg-gray-100 text-gray-900"
                     }`}
                   >
-                    <p className={`text-xs font-bold ${mine ? "text-amber-100" : "text-gray-500"}`}>
-                      {m.sender_name}
+                    <p className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${mine ? "text-amber-100" : "text-gray-500"}`}>
+                      {/* Staff ko har customer message par table saaf nazar aaye */}
+                      {!mine && sender === "staff" && (
+                        <span className="rounded-full bg-amber-800 px-2 py-0.5 text-[11px] font-extrabold text-white">
+                          Table {m.table_number}
+                        </span>
+                      )}
+                      <span>{m.sender_name}</span>
                     </p>
                     <p className="mt-0.5">{m.message}</p>
                   </div>
                 </div>
               );
             })}
-            <div ref={bottomRef} />
           </div>
         )}
+      </div>
+      {showNewPill && (
+        <button
+          onClick={() => scrollToBottom(true)}
+          className="absolute bottom-3 left-1/2 -translate-x-1/2 rounded-full bg-amber-800 px-4 py-1.5 text-sm font-bold text-white shadow-lg hover:bg-amber-900"
+        >
+          New message ↓
+        </button>
+      )}
       </div>
 
       {/* Quick chips — aik tap me message bhejo */}

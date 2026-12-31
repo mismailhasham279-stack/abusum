@@ -2,7 +2,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChefHat, Clock, Flame, Check, BellRing, Bell, Trash2, Volume2, VolumeX, Timer, AlertTriangle, Droplets, Sparkles, Receipt, LayoutDashboard } from "lucide-react";
-import ChatBox from "../../components/ChatBox";
+import TableChatPanel from "../../components/TableChatPanel";
+import TableChatButton from "../../components/TableChatButton";
+import { useTableChatUnread } from "../../components/useTableChatUnread";
 import { isSupabaseConfigured } from "../../lib/supabase";
 import {
   fetchActiveOrders,
@@ -644,6 +646,8 @@ function OrderCard({
   customer,
   countdownMs,
   instructions,
+  onChat,
+  chatUnread,
 }: {
   title: string;
   table: number;
@@ -660,6 +664,8 @@ function OrderCard({
   customer?: Customer;
   countdownMs?: number | null;
   instructions?: string | null;
+  onChat?: () => void;
+  chatUnread?: number;
 }) {
   const action = nextAction(step, mode);
   return (
@@ -774,6 +780,11 @@ function OrderCard({
       >
         <ActionIcon icon={action.icon} /> {action.label}
       </button>
+      {/* Chat isi card ke sath hai — click karo to is table ki chat khulegi,
+          customer ka naya message aaye to badge par ginti aa jayegi */}
+      {onChat && (
+        <TableChatButton unreadCount={chatUnread || 0} onClick={onChat} className="mt-2 w-full" />
+      )}
       {note && <p className="mt-3 text-center text-sm font-semibold text-green-700">{note}</p>}
     </div>
   );
@@ -968,10 +979,15 @@ export default function KitchenPage() {
     }
   };
 
-  // ---- Chat — live table se staff chat (Supabase) ----
-  // Chat wali table — live order aaye to us ki table khud lag jati hai,
-  // warna neeche buttons se koi bhi table chuno.
-  const [chatTable, setChatTable] = useState(5);
+  // ---- Chat — har order card ke sath, page ke neeche alag nahi ----
+  // Card ke Chat button par click karo to us table ki chat panel me
+  // khulti hai. Naya message aaye to us card par badge aa jata hai.
+  const [openChatTable, setOpenChatTable] = useState<number | null>(null);
+  const { unread: chatUnread, markRead: markChatRead } = useTableChatUnread(openChatTable);
+  const openChat = (table: number) => {
+    markChatRead(table);
+    setOpenChatTable(table);
+  };
   const [staffName, setStaffName] = useState("Kitchen");
   useEffect(() => {
     try {
@@ -1220,13 +1236,8 @@ export default function KitchenPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sbTick]);
 
-  // ---- Live orders aaye to chat bhi naye order ki table par chala jaye ----
-  // (Manual table select tab bhi rehta hai — live table tab badalti hai jab order badle.)
+  // Sab se naya live order — Test Voice button is ki table bolta hai
   const newestView = liveViews.length > 0 ? liveViews[liveViews.length - 1] : null;
-  useEffect(() => {
-    if (newestView) setChatTable(newestView.table);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [liveViews]);
 
   // ---- Aik order ka status badlo — tracking page par bhi waisa hi dikhega ----
   const setOrderStatus = (view: LiveView, s: LiveStatus) => {
@@ -1639,6 +1650,8 @@ export default function KitchenPage() {
                     customer={view.customer}
                     countdownMs={view.status === "served" ? null : ORDER_LIMIT_MS - (now - view.createdAt)}
                     instructions={view.instructions}
+                    onChat={() => openChat(view.table)}
+                    chatUnread={chatUnread[view.table] || 0}
                   />
                 )
               )}
@@ -1652,27 +1665,16 @@ export default function KitchenPage() {
           )}
         </div>
 
-        {/* ============ CHAT — table se baat karo (Supabase) ============ */}
-        <div className="mt-6">
-          <p className="mb-4 text-lg font-extrabold">Table Chat</p>
-          {/* Chat wali table chuno — live order ki table khud lag jati hai */}
-          <div className="mb-3 flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <button
-                key={n}
-                onClick={() => setChatTable(n)}
-                className={`rounded-full px-4 py-2 font-bold ${
-                  chatTable === n ? "bg-amber-800 text-white" : "bg-white text-gray-700 shadow-sm hover:bg-amber-50"
-                }`}
-              >
-                Table {n}
-              </button>
-            ))}
-          </div>
-          <ChatBox tableNumber={chatTable} sender="staff" senderName={staffName} />
-        </div>
-
       </main>
+
+      {/* Chat panel — card ke Chat button se khulta hai, usi table ki chat */}
+      {openChatTable !== null && (
+        <TableChatPanel
+          tableNumber={openChatTable}
+          senderName={staffName}
+          onClose={() => setOpenChatTable(null)}
+        />
+      )}
     </div>
   );
 }

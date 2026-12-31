@@ -17,7 +17,6 @@ import {
   Plus,
   Minus,
   ShoppingCart,
-  MessageCircle,
   Send,
   Bike,
   Clock,
@@ -25,7 +24,9 @@ import {
   Sparkles,
   Bell,
 } from "lucide-react";
-import ChatBox from "../../components/ChatBox";
+import TableChatPanel from "../../components/TableChatPanel";
+import TableChatButton from "../../components/TableChatButton";
+import { useTableChatUnread } from "../../components/useTableChatUnread";
 import { sendChatMessage } from "../../lib/supabase";
 import {
   fetchActiveServiceRequests,
@@ -427,8 +428,15 @@ export default function CounterPage() {
   const [counterQty, setCounterQty] = useState<Record<number, number>>({});
   const [counterMsg, setCounterMsg] = useState("");
 
-  // ---- Chat — table se baat karo (Supabase) + bill chat me bhejo ----
-  const [chatTable, setChatTable] = useState(5);
+  // ---- Chat — har order/table card ke sath, page ke neeche alag nahi ----
+  // Card ke Chat button par click karo to us table ki chat panel me
+  // khulti hai. Naya message aaye to us card par badge aa jata hai.
+  const [openChatTable, setOpenChatTable] = useState<number | null>(null);
+  const { unread: chatUnread, markRead: markChatRead } = useTableChatUnread(openChatTable);
+  const openChat = (table: number) => {
+    markChatRead(table);
+    setOpenChatTable(table);
+  };
   const [billSentMsg, setBillSentMsg] = useState("");
 
   // Send Bill to Chat — customer ki chat me bill card aa jayega (Xtrudeo jaisa)
@@ -683,6 +691,11 @@ export default function CounterPage() {
                 <span>Total</span>
                 <span className="text-amber-800">₹ {customerTotal}</span>
               </p>
+              <TableChatButton
+                unreadCount={chatUnread[customerOrder.table] || 0}
+                onClick={() => openChat(customerOrder.table)}
+                className="mt-4 w-full"
+              />
             </div>
           ) : (
             <div className="mt-5 rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 text-center shadow-sm">
@@ -849,6 +862,10 @@ export default function CounterPage() {
                 </div>
                 <div className="flex items-center gap-3">
                   <p className="text-2xl font-extrabold text-amber-800">₹ {o.amount}</p>
+                  <TableChatButton
+                    unreadCount={chatUnread[o.table] || 0}
+                    onClick={() => openChat(o.table)}
+                  />
                   {o.method === "Cash on Table" ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600">
@@ -937,6 +954,11 @@ export default function CounterPage() {
                     </button>
                   )}
                 </div>
+                <TableChatButton
+                  unreadCount={chatUnread[o.table] || 0}
+                  onClick={() => openChat(o.table)}
+                  className="mt-2 w-full"
+                />
               </div>
             ))}
             {live.length === 0 && (
@@ -955,29 +977,38 @@ export default function CounterPage() {
           <p className="mt-1 text-gray-600">Click an occupied table — the bill will show below.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TABLES.map((t) => (
-              <button
+              <div
                 key={t.n}
-                onClick={() => t.occupied && setSelectedTable(t)}
                 className={`rounded-2xl border-2 p-5 text-center shadow-sm ${
                   t.occupied
-                    ? "border-amber-600 bg-amber-50 hover:bg-amber-100"
+                    ? "border-amber-600 bg-amber-50"
                     : "border-gray-200 bg-white"
                 } ${selectedTable?.n === t.n ? "ring-4 ring-amber-300" : ""}`}
               >
-                <p className="text-2xl font-extrabold">Table {t.n}</p>
-                {t.occupied ? (
-                  <>
-                    <p className="mt-2 inline-block rounded-full bg-amber-800 px-3 py-1 text-sm font-bold text-white">
-                      Occupied
+                <button
+                  onClick={() => t.occupied && setSelectedTable(t)}
+                  className={`w-full ${t.occupied ? "cursor-pointer" : "cursor-default"}`}
+                >
+                  <p className="text-2xl font-extrabold">Table {t.n}</p>
+                  {t.occupied ? (
+                    <>
+                      <p className="mt-2 inline-block rounded-full bg-amber-800 px-3 py-1 text-sm font-bold text-white">
+                        Occupied
+                      </p>
+                      <p className="mt-2 text-lg font-bold text-amber-800">₹ {t.bill}</p>
+                    </>
+                  ) : (
+                    <p className="mt-2 inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-700">
+                      Free
                     </p>
-                    <p className="mt-2 text-lg font-bold text-amber-800">₹ {t.bill}</p>
-                  </>
-                ) : (
-                  <p className="mt-2 inline-block rounded-full bg-green-100 px-3 py-1 text-sm font-bold text-green-700">
-                    Free
-                  </p>
-                )}
-              </button>
+                  )}
+                </button>
+                <TableChatButton
+                  unreadCount={chatUnread[t.n] || 0}
+                  onClick={() => openChat(t.n)}
+                  className="mt-3 w-full"
+                />
+              </div>
             ))}
           </div>
 
@@ -1029,33 +1060,6 @@ export default function CounterPage() {
           )}
         </section>
 
-        {/* ============ TABLE CHAT — customer se baat karo (Supabase) ============ */}
-        <section className="mt-10">
-          <h2 className="flex items-center gap-2 text-2xl font-bold">
-            <MessageCircle className="h-7 w-7 text-amber-800" /> Table Chat
-          </h2>
-          <p className="mt-1 text-gray-600">
-            Talk to a table customer — pick the table, write a message. Send the bill from the
-            bill card above with &quot;Send Bill to Chat&quot;.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
-              <button
-                key={n}
-                onClick={() => setChatTable(n)}
-                className={`rounded-full px-4 py-2 font-bold ${
-                  chatTable === n ? "bg-amber-800 text-white" : "bg-white text-gray-700 shadow-sm hover:bg-amber-50"
-                }`}
-              >
-                Table {n}
-              </button>
-            ))}
-          </div>
-          <div className="mt-4">
-            <ChatBox tableNumber={chatTable} sender="staff" senderName="Counter" />
-          </div>
-        </section>
-
         {/* ============ DEMO NOTE ============ */}
         <p className="mt-10 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
           Demo note: orders and billing are samples for now. After Supabase is connected, real
@@ -1063,6 +1067,15 @@ export default function CounterPage() {
           both kitchen and customer see it live.
         </p>
       </main>
+
+      {/* Chat panel — card ke Chat button se khulta hai, usi table ki chat */}
+      {openChatTable !== null && (
+        <TableChatPanel
+          tableNumber={openChatTable}
+          senderName="Counter"
+          onClose={() => setOpenChatTable(null)}
+        />
+      )}
     </div>
   );
 }

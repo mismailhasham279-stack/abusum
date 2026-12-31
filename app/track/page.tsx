@@ -185,12 +185,10 @@ export default function TrackPage() {
       const m = params.get("mode");
       if (m === "takeaway" || m === "delivery" || m === "dine-in") {
         setMode(m);
-        setSecondsLeft(COUNTDOWN_MINUTES[m] * 60);
       } else {
         const saved = localStorage.getItem("abusum_order_mode");
         if (saved === "takeaway" || saved === "delivery" || saved === "dine-in") {
           setMode(saved);
-          setSecondsLeft(COUNTDOWN_MINUTES[saved] * 60);
         }
       }
       setCustomer(readCustomer());
@@ -202,17 +200,9 @@ export default function TrackPage() {
   // ---- Order cancel — kitchen/counter se cancel ho to yahan dikhega ----
   const [orderCancelled, setOrderCancelled] = useState(false);
 
-  // ---- Live countdown — mode ke hisab se (dine-in 15:00, takeaway 20:00, delivery 45:00) ----
-  const [secondsLeft, setSecondsLeft] = useState(15 * 60);
-  useEffect(() => {
-    if (secondsLeft <= 0) return;
-    const timer = setInterval(() => setSecondsLeft((s) => Math.max(0, s - 1)), 1000);
-    return () => clearInterval(timer);
-  }, [secondsLeft]);
-
-  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
-  const ss = String(secondsLeft % 60).padStart(2, "0");
-  const timeLeft = `${mm}:${ss}`;
+  // ---- Live countdown — order ke ASLI start waqt se hisaab hota hai ----
+  // Chess/chat se wapas aane par timer dobara 10:00 se shuru NAHI hota —
+  // bacha hua waqt order ke start time se nikalta hai (neeche sbOrder ke baad).
 
   // ---- Kitchen status + step times — har 2 second me localStorage se dobara parho ----
   // Kitchen screen par "Ready Karo" / "Serve Karo" dabate hi yahan status badlega.
@@ -225,6 +215,53 @@ export default function TrackPage() {
   // Supabase connect na ho to sbOrder null rehta hai aur neeche localStorage hi chalta hai.
   const [sbOrder, setSbOrder] = useState<SupabaseOrder | null>(null);
   const sbOrderRef = useRef<SupabaseOrder | null>(null);
+
+  // ---- Countdown ka start waqt — pehle Supabase order ka created_at,
+  // warna cart ka likha hua "abusum_order_placed_at" (order place karne ka waqt),
+  // warna pehli dafa page khulne ka waqt save kar lo. Isi liye chess/chat
+  // se wapas aane par bhi bacha hua waqt sahi dikhta hai, 10:00 se dobara nahi.
+  const [orderStartMs, setOrderStartMs] = useState<number | null>(null);
+  const [nowMs, setNowMs] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNowMs(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+  useEffect(() => {
+    const fromDb = sbOrder?.created_at ? Date.parse(sbOrder.created_at) : NaN;
+    if (Number.isFinite(fromDb)) {
+      setOrderStartMs(fromDb);
+      return;
+    }
+    try {
+      const placed = Number(localStorage.getItem("abusum_order_placed_at"));
+      if (Number.isFinite(placed) && placed > 0) {
+        setOrderStartMs(placed);
+        return;
+      }
+      const saved = Number(localStorage.getItem("abusum_order_start_ts"));
+      if (Number.isFinite(saved) && saved > 0) {
+        setOrderStartMs(saved);
+        return;
+      }
+      const start = Date.now();
+      localStorage.setItem("abusum_order_start_ts", String(start));
+      setOrderStartMs(start);
+    } catch {
+      setOrderStartMs((prev) => prev ?? Date.now());
+    }
+  }, [sbOrder]);
+
+  const totalSeconds = COUNTDOWN_MINUTES[mode] * 60;
+  const secondsLeft =
+    orderStartMs == null
+      ? totalSeconds
+      : Math.min(
+          totalSeconds,
+          Math.max(0, totalSeconds - Math.floor((nowMs - orderStartMs) / 1000))
+        );
+  const mm = String(Math.floor(secondsLeft / 60)).padStart(2, "0");
+  const ss = String(secondsLeft % 60).padStart(2, "0");
+  const timeLeft = `${mm}:${ss}`;
 
   // ---- Supabase se live order suno — realtime + har 2 second poll (backup) ----
   useEffect(() => {
