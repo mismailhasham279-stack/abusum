@@ -165,7 +165,7 @@ function nowTime(): string {
 // 3 rounds jeetna waqai mushkil hai — is liye jeetne par 10% off milta hai.
 const ZONE_WIDTH = 8;
 const BASE_SPEED = 120; // % per second — round 1
-const SPEED_LABELS = ["Tez", "Aur tez!", "Bohat tez!"];
+const SPEED_LABELS = ["Fast", "Faster!", "Very fast!"];
 
 
 export default function TrackPage() {
@@ -517,7 +517,7 @@ export default function TrackPage() {
         setGameResult("won");
       } else {
         // Round jeet gaye — agla round aur tez
-        setRoundMsg(`Round ${round} jeet gaye! Round ${round + 1} — aur tez!`);
+        setRoundMsg(`You won Round ${round}! Round ${round + 1} — faster!`);
         const next = round + 1;
         setTimeout(() => startRound(next), 900);
       }
@@ -597,8 +597,8 @@ export default function TrackPage() {
             mode === "takeaway"
               ? "Ready for Pickup — show Order # at the counter"
               : mode === "delivery"
-                ? "Out for Delivery — rider nikal gaya"
-                : "Ready — serve hone wala hai",
+                ? "Out for Delivery — rider is on the way"
+                : "Ready — being served now",
           style: "bg-green-100 text-green-800",
         }
       : effectiveStatus === "received"
@@ -629,7 +629,7 @@ export default function TrackPage() {
         {/* ============ ORDER CANCELLED — customer ne order cancel kiya ============ */}
         {orderCancelled && (
           <div className="mb-6 rounded-3xl bg-red-50 p-6 text-center shadow-sm">
-            <p className="text-2xl font-extrabold text-red-700">Order cancel ho gaya</p>
+            <p className="text-2xl font-extrabold text-red-700">Order cancelled</p>
             <p className="mt-2 text-gray-600">
               {isDineIn
                 ? "Staff has been told — the kitchen stopped the order. Place a new order from the menu."
@@ -673,7 +673,7 @@ export default function TrackPage() {
         {/* ============ TAKEAWAY — ORDER CODE BOX ============ */}
         {mode === "takeaway" && (
           <div className="mt-6 rounded-3xl border-2 border-amber-700 bg-amber-50 p-6 text-center shadow-sm">
-            <p className="text-sm font-bold text-amber-900">Aap ka Order Code</p>
+            <p className="text-sm font-bold text-amber-900">Your Order Code</p>
             <p className="mt-1 text-4xl font-extrabold text-amber-800">Order #{ORDER.id}</p>
             <p className="mt-2 text-gray-700">Show this code at the counter — pick up once your order is ready.</p>
             {customer.name && (
@@ -682,7 +682,7 @@ export default function TrackPage() {
               </p>
             )}
             <p className="mt-1 text-sm font-semibold text-gray-600">
-              Pickup: {customer.pickupTime || "20"} min me
+              Pickup: in {customer.pickupTime || "20"} min
             </p>
           </div>
         )}
@@ -690,7 +690,7 @@ export default function TrackPage() {
         {/* ============ DELIVERY — ADDRESS BOX ============ */}
         {mode === "delivery" && (
           <div className="mt-6 rounded-3xl bg-amber-50 p-6 shadow-sm">
-            <p className="text-center text-lg font-extrabold">Deliver ho raha hai — yahan pahunchega:</p>
+            <p className="text-center text-lg font-extrabold">Being delivered — it will reach here:</p>
             {customer.name && (
               <p className="mt-2 text-center font-bold">
                 {customer.name} · {customer.phone}
@@ -1041,7 +1041,7 @@ export default function TrackPage() {
         {/* ============ TAKEAWAY / DELIVERY — PAYMENT PEHLE HO CHUKI ============ */}
         {!isDineIn && !orderCancelled && (
           <div className="mt-6 flex items-center justify-center gap-2 rounded-2xl bg-green-100 p-4 font-bold text-green-800">
-            <Check className="h-6 w-6" /> Payment Done — Dhanyavaad!
+            <Check className="h-6 w-6" /> Payment Done — Thank you!
           </div>
         )}
 

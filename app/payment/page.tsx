@@ -88,7 +88,7 @@ const SPLIT_OPTIONS = [1, 2, 3, 4];
 // ---- Sample reviews — pehli feedback par ye bhi localStorage me save hote hain ----
 const SAMPLE_REVIEWS = [
   { name: "Ahmed", stars: 5, comment: "Masala Chai was so tasty, and the order came fast", date: "Nov 2026" },
-  { name: "Fatima", stars: 5, comment: "QR se order karna bohat asaan tha, service fast thi", date: "Nov 2026" },
+  { name: "Fatima", stars: 5, comment: "Ordering by QR was very easy, service was fast", date: "Nov 2026" },
   { name: "Hassan", stars: 4, comment: "Chai was fresh, and the price is fair", date: "Nov 2026" },
 ];
 
@@ -333,9 +333,9 @@ function PaymentContent() {
           {/* Shukriya card — payment ke baad */}
           <div className="mt-4 rounded-2xl bg-[#1c1410] p-6 text-center text-white shadow-md">
             <Coffee className="mx-auto h-10 w-10 text-[#c9a227]" />
-            <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
+            <p className="mt-3 text-2xl font-extrabold">Thank you!</p>
             <p className="mt-2 text-amber-100">
-              Aapka order confirm ho gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
+              Your order is confirmed. We hope you like our chai / coffee — please come again!
             </p>
           </div>
 
@@ -343,12 +343,12 @@ function PaymentContent() {
           <div className="mt-6 rounded-2xl bg-green-50 p-6">
             <p className="text-xl font-extrabold text-green-800">
               {method === "card"
-                ? "Pay by card — Dhanyavaad!"
+                ? "Pay by card — Thank you!"
                 : isDineIn
-                  ? "Pay cash at the table — Dhanyavaad!"
+                  ? "Pay cash at the table — Thank you!"
                   : mode === "takeaway"
-                    ? "Pay cash at the counter — Dhanyavaad!"
-                    : "Pay cash to the rider — Dhanyavaad!"}
+                    ? "Pay cash at the counter — Thank you!"
+                    : "Pay cash to the rider — Thank you!"}
             </p>
             <p className="mt-2 text-green-800">
               {method === "card"
@@ -372,7 +372,7 @@ function PaymentContent() {
             <h2 className="text-xl font-bold">Your feedback — how was the chai / coffee?</h2>
             {feedbackSubmitted ? (
               <p className="mt-4 rounded-xl bg-green-100 p-4 font-bold text-green-700">
-                Dhanyavaad! Your review is now on the website.
+                Thank you! Your review is now on the website.
               </p>
             ) : (
               <>
@@ -393,10 +393,10 @@ function PaymentContent() {
                     : stars <= 2
                       ? "Sorry! We'll do better next time."
                       : stars === 3
-                        ? "It was okay — Dhanyavaad!"
+                        ? "It was okay — Thank you!"
                         : stars === 4
-                          ? "Very good — Dhanyavaad!"
-                          : "Amazing! Dhanyavaad!"}
+                          ? "Very good — Thank you!"
+                          : "Amazing! Thank you!"}
                 </p>
                 <input
                   type="text"
@@ -477,9 +477,9 @@ function PaymentContent() {
           {/* Shukriya card — payment ke baad */}
           <div className="mt-4 rounded-2xl bg-[#1c1410] p-6 text-center text-white shadow-md">
             <Coffee className="mx-auto h-10 w-10 text-[#c9a227]" />
-            <p className="mt-3 text-2xl font-extrabold">Dhanyavaad!</p>
+            <p className="mt-3 text-2xl font-extrabold">Thank you!</p>
             <p className="mt-2 text-amber-100">
-              Aapka payment mil gaya. Umeed hai hamari chai / coffee aapko pasand aayegi — phir zaroor aaiyega!
+              Your payment is received. We hope you like our chai / coffee — please come again!
             </p>
           </div>
 
@@ -502,7 +502,7 @@ function PaymentContent() {
             <h2 className="text-xl font-bold">Your feedback — how was the chai / coffee?</h2>
             {feedbackSubmitted ? (
               <p className="mt-4 rounded-xl bg-green-100 p-4 font-bold text-green-700">
-                Dhanyavaad! Your review is now on the website.
+                Thank you! Your review is now on the website.
               </p>
             ) : (
               <>
@@ -523,10 +523,10 @@ function PaymentContent() {
                     : stars <= 2
                       ? "Sorry! We'll do better next time."
                       : stars === 3
-                        ? "It was okay — Dhanyavaad!"
+                        ? "It was okay — Thank you!"
                         : stars === 4
-                          ? "Very good — Dhanyavaad!"
-                          : "Amazing! Dhanyavaad!"}
+                          ? "Very good — Thank you!"
+                          : "Amazing! Thank you!"}
                 </p>
                 <input
                   type="text"
@@ -644,7 +644,7 @@ function PaymentContent() {
         </div>
 
         {/* ============ PAYMENT METHODS ============ */}
-        <h2 className="mt-8 text-xl font-bold">Payment Method Chuno</h2>
+        <h2 className="mt-8 text-xl font-bold">Choose Payment Method</h2>
         <div className="mt-4 space-y-2">
           {METHODS.map((m) => {
             const Icon = m.icon;
@@ -750,7 +750,7 @@ function PaymentContent() {
           <h2 className="flex items-center gap-2 text-xl font-bold">
             <HeartHandshake className="h-6 w-6 text-amber-800" /> Tip (optional)
           </h2>
-          <p className="mt-1 text-sm text-gray-500">Staff ke liye shukriya — dena ya na dena, aap ki marzi.</p>
+          <p className="mt-1 text-sm text-gray-500">A thank-you for the staff — giving or not is your choice.</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {TIP_OPTIONS.map((t) => (
               <button
@@ -835,7 +835,7 @@ export default function PaymentPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-white text-lg font-bold text-amber-800">
-          Payment load ho raha hai...
+          Payment is loading...
         </div>
       }
     >

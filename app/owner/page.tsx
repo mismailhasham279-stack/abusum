@@ -184,7 +184,7 @@ export default function OwnerPage() {
               <LayoutDashboard className="h-7 w-7 text-amber-600" /> Owner Dashboard
             </p>
             <p className="mt-1 flex items-center gap-2 text-sm text-gray-400">
-              <Clock className="h-4 w-4" /> Aaj — {today}
+              <Clock className="h-4 w-4" /> Today — {today}
             </p>
           </div>
           <div className="flex gap-2">
@@ -208,10 +208,10 @@ export default function OwnerPage() {
         {/* ============ KOI RECORD NAHI — khaali haal ============ */}
         {entries.length === 0 && (
           <div className="mb-6 rounded-2xl bg-amber-50 p-5 text-center shadow-sm">
-            <p className="text-lg font-bold text-amber-900">Abhi tak koi order serve nahi hua</p>
+            <p className="text-lg font-bold text-amber-900">No order served yet</p>
             <p className="mt-1 text-sm text-amber-800">
-              Pehla order kitchen se Serve hote hi yahan sales, orders aur best sellers dikhne
-              lagenge.
+              As soon as the kitchen serves the first order, sales, orders and best sellers will
+              show here.
             </p>
           </div>
         )}
@@ -220,11 +220,11 @@ export default function OwnerPage() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-2xl bg-amber-800 p-5 text-white shadow-md">
             <p className="flex items-center gap-2 text-sm font-semibold">
-              <TrendingUp className="h-5 w-5" /> Aaj ki Sales
+              <TrendingUp className="h-5 w-5" /> Today's Sales
             </p>
             <p className="mt-2 text-3xl font-extrabold">₹ {todaySales.toLocaleString()}</p>
             <p className="mt-1 text-sm text-amber-100">
-              Mil gaya: ₹ {paidToday.toLocaleString()} · Baqi: ₹ {pendingToday.toLocaleString()}
+              Received: ₹ {paidToday.toLocaleString()} · Pending: ₹ {pendingToday.toLocaleString()}
             </p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-md">
@@ -232,14 +232,14 @@ export default function OwnerPage() {
               <ShoppingBag className="h-5 w-5 text-amber-800" /> Orders
             </p>
             <p className="mt-2 text-3xl font-extrabold">{todayOrders}</p>
-            <p className="mt-1 text-sm text-gray-500">Aaj ke total orders</p>
+            <p className="mt-1 text-sm text-gray-500">Today's total orders</p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-md">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
               <Wallet className="h-5 w-5 text-green-600" /> Average Bill
             </p>
             <p className="mt-2 text-3xl font-extrabold">₹ {avgBill}</p>
-            <p className="mt-1 text-sm text-gray-500">Har order par ausat</p>
+            <p className="mt-1 text-sm text-gray-500">Average per order</p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-md">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
@@ -247,7 +247,7 @@ export default function OwnerPage() {
             </p>
             <p className="mt-2 text-2xl font-extrabold">{bestSeller ? bestSeller.name : "—"}</p>
             <p className="mt-1 text-sm text-gray-500">
-              {bestSeller ? `${bestSeller.qty} sold aaj` : "Aaj abhi tak koi sale nahi"}
+              {bestSeller ? `${bestSeller.qty} sold today` : "No sale yet today"}
             </p>
           </div>
         </div>
@@ -263,8 +263,7 @@ export default function OwnerPage() {
             <Wallet className="h-7 w-7 text-amber-800" /> Sales by Payment Method
           </h2>
           <p className="mt-1 text-gray-600">
-            Pending matlab: khana serve ho gaya, payment abhi baqi hai (dine-in, baad me pay hota
-            hai).
+            Pending means: food is served, payment is still due (dine-in, paid later).
           </p>
           <div className="mt-5 space-y-5">
             {payments.map((p) => {
@@ -293,7 +292,7 @@ export default function OwnerPage() {
             })}
           </div>
           <p className="mt-5 flex justify-between border-t pt-4 text-lg font-bold">
-            <span>Total (aaj)</span>
+            <span>Total (today)</span>
             <span className="text-amber-800">₹ {todaySales.toLocaleString()}</span>
           </p>
         </section>
@@ -303,10 +302,10 @@ export default function OwnerPage() {
           <h2 className="flex items-center gap-2 text-2xl font-bold">
             <Crown className="h-7 w-7 text-amber-800" /> Best Sellers
           </h2>
-          <p className="mt-1 text-gray-600">Aaj sab se zyada kya bik raha hai.</p>
+          <p className="mt-1 text-gray-600">What is selling most today.</p>
           {bestSellers.length === 0 ? (
             <p className="mt-5 rounded-2xl bg-gray-50 p-4 text-center font-semibold text-gray-500">
-              Aaj abhi tak koi sale nahi — pehla order serve hote hi yahan dikhega.
+              No sale yet today — it will show here as soon as the first order is served.
             </p>
           ) : (
             <div className="mt-5 space-y-5">
@@ -343,7 +342,7 @@ export default function OwnerPage() {
           <h2 className="flex items-center gap-2 text-2xl font-bold">
             <CheckCircle2 className="h-7 w-7 text-amber-800" /> Orders by Mode
           </h2>
-          <p className="mt-1 text-gray-600">Dine-in, Takeaway aur Delivery — aaj kitne, kitne ki sale.</p>
+          <p className="mt-1 text-gray-600">Dine-in, Takeaway and Delivery — how many today, and how much sale.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-3">
             {modes.map((m) => {
               const Icon = m.icon;
@@ -381,7 +380,7 @@ export default function OwnerPage() {
           </div>
           {recent.length === 0 ? (
             <p className="mt-5 rounded-2xl bg-gray-50 p-4 text-center font-semibold text-gray-500">
-              Abhi tak koi order nahi — pehla order serve hote hi yahan dikhega.
+              No order yet — it will show here as soon as the first order is served.
             </p>
           ) : (
             <div className="mt-5 space-y-3">
@@ -425,9 +424,8 @@ export default function OwnerPage() {
 
         {/* ============ NOTE — record kaise banta hai ============ */}
         <p className="mt-10 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-          Record tab banta hai jab kitchen &ldquo;Serve Karo&rdquo; dabata hai. Dine-in ka payment
-          baad me hota hai — tab tak &ldquo;Pending&rdquo; dikhega, payment ke baad &ldquo;Paid&rdquo; ho
-          jata hai.
+          The record is made when the kitchen taps &ldquo;Serve&rdquo;. Dine-in payment
+          happens later — till then it shows &ldquo;Pending&rdquo;, after payment it becomes &ldquo;Paid&rdquo;.
         </p>
       </main>
     </div>

@@ -16,7 +16,7 @@ const GAMES = [
     name: "Chess Championship",
     href: "/play/chess",
     img: "https://images.unsplash.com/photo-1529699211952-734e80c4d42b?q=80&w=800&auto=format&fit=crop",
-    alt: "Chess Championship — shatranj khelo",
+    alt: "Chess Championship — play chess",
   },
 ];
 
@@ -37,7 +37,7 @@ export default function PlayPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-6">
         <h1 className="text-center text-2xl font-extrabold">Abusum Play Arena</h1>
-        <p className="mt-1 text-center text-sm text-gray-500">Game chuno — jeeto to 10% off!</p>
+        <p className="mt-1 text-center text-sm text-gray-500">Choose a game — win and get 10% off!</p>
 
         {/* ============ CHHOTI TILE — CHESS ============ */}
         <div className="mt-5 flex gap-3">

@@ -53,7 +53,7 @@ export async function sendChatMessage(msg: {
   kind: ChatKind;
   billTotal: number | null;
 }): Promise<{ ok: boolean; error?: string }> {
-  if (!supabase) return { ok: false, error: "Supabase connect nahi hai." };
+  if (!supabase) return { ok: false, error: "Supabase is not connected." };
   const { error } = await supabase.from("chat_messages").insert({
     table_number: msg.tableNumber,
     sender: msg.sender,
@@ -62,7 +62,7 @@ export async function sendChatMessage(msg: {
     kind: msg.kind,
     bill_total: msg.billTotal,
   });
-  if (error) return { ok: false, error: "Message nahi gaya — dobara try karo." };
+  if (error) return { ok: false, error: "Message not sent — try again." };
   return { ok: true };
 }
 

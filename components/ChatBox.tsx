@@ -17,7 +17,7 @@ import {
 
 // ---- Quick chips — aik tap me message (Xtrudeo wale service buttons
 // ki jagah: ye button nahi, chat ke andar shortcut hain) ----
-const QUICK_CHIPS = ["Water please", "Bill please", "Clean table"];
+const QUICK_CHIPS = ["Water please", "Bill please", "Clean table", "Call waiter"];
 
 export default function ChatBox({
   tableNumber,
@@ -68,7 +68,7 @@ export default function ChatBox({
     const clean = text.trim();
     if (!clean || sending) return;
     if (!isSupabaseConfigured) {
-      setError("Supabase connect nahi hai — pehle .env.local me keys lagao, phir chat chalega.");
+      setError("Supabase is not connected — add the keys in .env.local first, then chat will work.");
       return;
     }
     setSending(true);
@@ -83,7 +83,7 @@ export default function ChatBox({
     });
     setSending(false);
     if (res.ok) setInput("");
-    else setError(res.error || "Message nahi gaya — dobara try karo.");
+    else setError(res.error || "Message not sent — try again.");
   };
 
   // ---- Supabase connect nahi hai — fake chat kabhi nahi dikhana ----
@@ -91,11 +91,11 @@ export default function ChatBox({
     return (
       <div className="rounded-2xl border-2 border-dashed border-amber-300 bg-amber-50 p-6 text-center shadow-sm">
         <p className="flex items-center justify-center gap-2 text-lg font-bold text-amber-800">
-          <WifiOff className="h-6 w-6" /> Chat abhi band hai
+          <WifiOff className="h-6 w-6" /> Chat is off for now
         </p>
         <p className="mt-2 text-sm text-amber-800">
-          Supabase connect karo — project banao, SQL chalao, .env.local me URL + anon key
-          lagao, phir dev server restart karo. Us ke baad yahan asli chat chalega.
+          Connect Supabase — create the project, run the SQL, add the URL + anon key
+          in .env.local, then restart the dev server. Real chat will work here after that.
         </p>
       </div>
     );
@@ -111,7 +111,7 @@ export default function ChatBox({
         <div>
           <p className="font-bold">Table {tableNumber} — Chat</p>
           <p className="text-xs text-gray-500">
-            {sender === "customer" ? "Staff se baat karo" : "Customer se baat karo"}
+            {sender === "customer" ? "Talk to staff" : "Talk to customer"}
           </p>
         </div>
         <span className="ml-auto flex items-center gap-1.5 rounded-full bg-green-100 px-3 py-1 text-xs font-bold text-green-700">
@@ -123,7 +123,7 @@ export default function ChatBox({
       <div className="h-80 overflow-y-auto px-4 py-4">
         {messages.length === 0 ? (
           <p className="mt-10 text-center text-sm text-gray-500">
-            Abhi koi message nahi — pehla message likho!
+            No messages yet — write the first message!
           </p>
         ) : (
           <div className="space-y-3">
@@ -184,14 +184,14 @@ export default function ChatBox({
           onKeyDown={(e) => {
             if (e.key === "Enter") send(input);
           }}
-          placeholder="Message likho..."
+          placeholder="Write a message..."
           className="flex-1 rounded-full border-2 border-gray-200 px-4 py-2.5 outline-none focus:border-amber-800"
         />
         <button
           onClick={() => send(input)}
           disabled={sending || input.trim() === ""}
           className="flex h-11 w-11 items-center justify-center rounded-full bg-amber-800 text-white hover:bg-amber-900 disabled:opacity-50"
-          aria-label="Bhejo"
+          aria-label="Send"
         >
           <Send className="h-5 w-5" />
         </button>

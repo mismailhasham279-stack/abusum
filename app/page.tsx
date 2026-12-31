@@ -63,7 +63,7 @@ const CATEGORIES = ["All", "Chai", "Coffee", "Cold", "Snacks"];
 // ---- Sample reviews — jab koi feedback nahi hai to ye dikhte hain ----
 const SAMPLE_REVIEWS = [
   { name: "Ahmed", stars: 5, comment: "Masala Chai was so tasty, and the order came fast", date: "Nov 2026" },
-  { name: "Fatima", stars: 5, comment: "QR se order karna bohat asaan tha, service fast thi", date: "Nov 2026" },
+  { name: "Fatima", stars: 5, comment: "Ordering by QR was very easy, service was fast", date: "Nov 2026" },
   { name: "Hassan", stars: 4, comment: "Chai was fresh, and the price is fair", date: "Nov 2026" },
 ];
 
@@ -195,8 +195,8 @@ export default function Home() {
               <Coffee className="h-4 w-4" /> Freshly Brewed · Served Hot
             </span>
             <h1 className={`${cormorant.className} mt-5 text-5xl font-bold leading-[1.02] text-[#f5efe4] sm:text-6xl md:text-7xl`}>
-              Kadak chai.<br />
-              <span className="bg-gradient-to-r from-[#f0d47c] via-[#d4af37] to-[#b98a2f] bg-clip-text italic text-transparent">Asli coffee.</span>
+              Strong chai.<br />
+              <span className="bg-gradient-to-r from-[#f0d47c] via-[#d4af37] to-[#b98a2f] bg-clip-text italic text-transparent">Real coffee.</span>
             </h1>
             <p className="mt-5 max-w-lg text-lg leading-relaxed text-[#d8cbb8]">
               From masala chai to South Indian filter coffee — every cup is

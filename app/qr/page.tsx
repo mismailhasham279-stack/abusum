@@ -24,8 +24,8 @@ export default function TablesPage() {
 
       <main className="mx-auto max-w-6xl px-4 pb-14">
         <p className="text-center text-gray-600">
-          Har table ka QR code alag hai — customer scan kare to usi table ka order aaye.
-          Print kar ke table par lagao.
+          Every table has its own QR code — when a customer scans, the order comes for that table.
+          Print it and put it on the table.
         </p>
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
           {TABLES.map((n) => (
@@ -40,7 +40,7 @@ export default function TablesPage() {
           ))}
         </div>
         <p className="mt-8 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-          QR code live website kholta hai — customer scan kare to usi table ka menu khul jata hai.
+          The QR code opens the live website — when a customer scans, that table menu opens.
         </p>
       </main>
     </div>

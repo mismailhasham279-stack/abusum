@@ -162,7 +162,7 @@ export default function HistoryPage() {
               <History className="h-7 w-7 text-amber-600" /> Order History
             </p>
             <p className="mt-1 flex items-center gap-2 text-sm text-gray-400">
-              <Clock className="h-4 w-4" /> Poora record — kitne order aaye, konsa item, kitni sales
+              <Clock className="h-4 w-4" /> Full record — how many orders, which items, how much sales
             </p>
           </div>
           <div className="flex gap-2">
@@ -190,21 +190,21 @@ export default function HistoryPage() {
               <ShoppingBag className="h-5 w-5" /> Total Orders
             </p>
             <p className="mt-2 text-3xl font-extrabold">{totalOrders}</p>
-            <p className="mt-1 text-sm text-amber-100">Ab tak ke total orders</p>
+            <p className="mt-1 text-sm text-amber-100">Total orders so far</p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-md">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
               <TrendingUp className="h-5 w-5 text-green-600" /> Total Sales
             </p>
             <p className="mt-2 text-3xl font-extrabold">₹ {totalSales.toLocaleString()}</p>
-            <p className="mt-1 text-sm text-gray-500">Sab orders ki total sales</p>
+            <p className="mt-1 text-sm text-gray-500">Total sales of all orders</p>
           </div>
           <div className="rounded-2xl bg-white p-5 shadow-md">
             <p className="flex items-center gap-2 text-sm font-semibold text-gray-500">
-              <Receipt className="h-5 w-5 text-amber-800" /> Aaj ke Orders
+              <Receipt className="h-5 w-5 text-amber-800" /> Today's Orders
             </p>
             <p className="mt-2 text-3xl font-extrabold">{todayOrders}</p>
-            <p className="mt-1 text-sm text-gray-500">Aaj — {todayStr()}</p>
+            <p className="mt-1 text-sm text-gray-500">Today — {todayStr()}</p>
           </div>
         </div>
 
@@ -216,7 +216,7 @@ export default function HistoryPage() {
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Dhoondo — table number ya khane ka naam (jaise 5 ya Masala Chai)"
+              placeholder="Search — table number or item name (like 5 or Masala Chai)"
               className="w-full rounded-full border-2 border-gray-200 py-3 pl-12 pr-4 font-semibold outline-none focus:border-amber-800"
             />
           </div>
@@ -231,7 +231,7 @@ export default function HistoryPage() {
                   statusFilter === s ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"
                 }`}
               >
-                {s === "All" ? "Sab" : s}
+                {s === "All" ? "All" : s}
               </button>
             ))}
           </div>
@@ -246,7 +246,7 @@ export default function HistoryPage() {
                   paymentFilter === p ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"
                 }`}
               >
-                {p === "All" ? "Sab" : p}
+                {p === "All" ? "All" : p}
               </button>
             ))}
           </div>
@@ -256,9 +256,9 @@ export default function HistoryPage() {
         <div className="mt-8 space-y-4">
           {filtered.length === 0 && (
             <div className="rounded-2xl bg-white p-8 text-center shadow-md">
-              <p className="text-lg font-bold text-gray-600">Koi order nahi mila</p>
+              <p className="text-lg font-bold text-gray-600">No order found</p>
               <p className="mt-1 text-sm text-gray-500">
-                Search ya filter badlo — ya abhi tak koi order serve nahi hua.
+                Change the search or filter — or no order has been served yet.
               </p>
             </div>
           )}
@@ -308,8 +308,8 @@ export default function HistoryPage() {
         {/* ============ DEMO NOTE ============ */}
         {isSample && (
           <p className="mt-8 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-            Demo note: ye sample orders hain — jab kitchen se koi order serve hoga to asli
-            record yahan aayega, aur ye sample chale jayenge.
+            Demo note: these are sample orders — when the kitchen serves a real order, the real
+            record will show here and these samples will go away.
           </p>
         )}
       </main>

@@ -349,18 +349,15 @@ function pickSoftFemaleVoice(): SpeechSynthesisVoice | null {
   try {
     const voices = cachedVoices.length > 0 ? cachedVoices : window.speechSynthesis.getVoices();
     if (voices.length === 0) return null;
-    const hindi = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("hi"));
-    // Sab se naram Hindi female voices pehle
-    const softHindi =
-      hindi.find((v) => /heera|google हिन्दी|lekha/i.test(v.name)) ||
-      hindi.find((v) => /female|महिला/i.test(v.name)) ||
-      hindi[0];
-    if (softHindi) return softHindi;
-    // Hindi voice nahi — naram female English voice (Roman Hindi bolegi)
-    const femaleEn =
-      voices.find((v) => /zira|samantha|google us english|aria|jenny|natural/i.test(v.name)) ||
-      voices.find((v) => /female/i.test(v.name));
-    return femaleEn || null;
+    // Soft English female voice first (announcements are in easy English)
+    const english = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith("en"));
+    const softEnglish =
+      english.find((v) => /zira|samantha|google us english|aria|jenny|natural/i.test(v.name)) ||
+      english.find((v) => /female/i.test(v.name)) ||
+      english[0];
+    if (softEnglish) return softEnglish;
+    const femaleAny = voices.find((v) => /female/i.test(v.name));
+    return femaleAny || null;
   } catch {
     return null;
   }
@@ -381,7 +378,7 @@ let currentAudio: HTMLAudioElement | null = null;
 // ---- Browser ki awaz se bolo (MP3 na mile to fallback) ----
 // tries: voices load hone ka wait sirf 3 dafa (taqreeban 2.4 second) — us ke baad
 // is awaz ko chhor do aur queue ko aage badhao. Warna aik awaz (jis ki voices
-// kabhi load na hon) poori queue ko hamesha ke liye rok deti hai — na Test Awaz
+// kabhi load na hon) poori queue ko hamesha ke liye rok deti hai — na Test Voice
 // bajti hai, na naye orders ki awaz aati hai.
 function speakUtterance(msg: VoiceMsg, onDone: () => void, tries = 0) {
   try {
@@ -411,9 +408,8 @@ function speakUtterance(msg: VoiceMsg, onDone: () => void, tries = 0) {
       return;
     }
     const voice = pickSoftFemaleVoice();
-    const isHindi = voice !== null && voice.lang.toLowerCase().startsWith("hi");
-    const u = new SpeechSynthesisUtterance(isHindi ? msg.dev : msg.rom);
-    u.lang = "hi-IN";
+    const u = new SpeechSynthesisUtterance(msg.rom);
+    u.lang = "en-US";
     u.rate = 0.9; // halki slow — naram lage
     u.pitch = 1.15; // halki unchi — female jaisi naram
     u.volume = 1;
@@ -509,16 +505,16 @@ function speakOrder(table: number, mode: OrderMode) {
         : [voicePath(`TABLE ${tableWord(table)}`), voicePath(`TABEL ${tableWord(table)}`), voicePath("NEW ORDER")];
   const dev =
     mode === "takeaway"
-      ? "टेकअवे का नया ऑर्डर आया है"
+      ? "New takeaway order has arrived"
       : mode === "delivery"
-        ? "डिलीवरी का नया ऑर्डर आया है"
-        : `टेबल ${table} का नया ऑर्डर आया है`;
+        ? "New delivery order has arrived"
+        : `Table ${table}, new order has arrived`;
   const rom =
     mode === "takeaway"
-      ? "Takeaway ka naya order aaya hai"
+      ? "New takeaway order has arrived"
       : mode === "delivery"
-        ? "Delivery ka naya order aaya hai"
-        : `Table ${table} ka naya order aaya hai`;
+        ? "New delivery order has arrived"
+        : `Table ${table}, new order has arrived`;
   voiceQueue.push({ dev, rom, beep: true, audioCandidates: candidates });
   processVoiceQueue();
 }
@@ -528,12 +524,12 @@ function speakRequest(table: number, type: ServiceType) {
   // Service request ki MP3 bhi VOICE folder se — na mile to browser ki awaz.
   // "BILL TABLE FIVE.mp3" abhi nahi bani — ban jaye to khud bajne lagegi.
   const w = tableWord(table);
-  if (type === "water") speakText(`टेबल ${table} को पानी चाहिए`, `Table ${table} ko pani chahiye`, [voicePath(`PANI TABLE ${w}`)]);
-  else if (type === "bill") speakText(`टेबल ${table} का बिल चाहिए`, `Table ${table} ka bill chahiye`, [voicePath(`BILL TABLE ${w}`)]);
+  if (type === "water") speakText(`Table ${table} needs water`, `Table ${table} needs water`, [voicePath(`PANI TABLE ${w}`)]);
+  else if (type === "bill") speakText(`Table ${table} needs the bill`, `Table ${table} needs the bill`, [voicePath(`BILL TABLE ${w}`)]);
   // 2 files ke naam me ".mp3" se pehle space hai ("COME TABLE THREE .mp3",
   // "TABLE SAAF ONE .mp3") — dono spelling try karo, rename ki zaroorat nahi.
-  else if (type === "come") speakText(`टेबल ${table} पर वेटर को बुलाया है`, `Table ${table} par waiter ko bulaya hai`, [voicePath(`COME TABLE ${w}`), voicePath(`COME TABLE ${w} `)]);
-  else speakText(`टेबल ${table} की टेबल साफ़ करनी है`, `Table ${table} ki table saaf karni hai`, [voicePath(`TABLE SAAF ${w}`), voicePath(`TABLE SAAF ${w} `)]);
+  else if (type === "come") speakText(`Table ${table} is calling the waiter`, `Table ${table} is calling the waiter`, [voicePath(`COME TABLE ${w}`), voicePath(`COME TABLE ${w} `)]);
+  else speakText(`Table ${table} needs table cleaning`, `Table ${table} needs table cleaning`, [voicePath(`TABLE SAAF ${w}`), voicePath(`TABLE SAAF ${w} `)]);
 }
 
 // ---- Late alarm — 1 minute se kam bache ya time khatm — tez triple beep ----
@@ -569,13 +565,13 @@ function nextAction(step: number, mode: OrderMode = "dine-in"): NextAction {
   if (step === 1) {
     // Delivery: "Rider Ko De Do" tab dabao jab rider order le kar nikal raha ho —
     // customer ko tab "Out for Delivery" dikhta hai.
-    if (mode === "delivery") return { label: "Rider Ko De Do", color: "bg-blue-600 hover:bg-blue-700", icon: "check" };
-    return { label: "Ready Karo", color: "bg-green-600 hover:bg-green-700", icon: "check" };
+    if (mode === "delivery") return { label: "Give to Rider", color: "bg-blue-600 hover:bg-blue-700", icon: "check" };
+    return { label: "Mark Ready", color: "bg-green-600 hover:bg-green-700", icon: "check" };
   }
   if (step === 2) {
-    if (mode === "takeaway") return { label: "Picked Up — De Diya", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
+    if (mode === "takeaway") return { label: "Picked Up — Given", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
     if (mode === "delivery") return { label: "Delivered", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
-    return { label: "Serve Karo", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
+    return { label: "Serve", color: "bg-gray-800 hover:bg-gray-900", icon: "bell" };
   }
   if (mode === "takeaway") return { label: "Picked Up — Remove", color: "bg-gray-400 hover:bg-gray-500", icon: "trash" };
   if (mode === "delivery") return { label: "Delivered — Remove", color: "bg-gray-400 hover:bg-gray-500", icon: "trash" };
@@ -683,7 +679,7 @@ function OrderCard({
                   {customer.name} · {customer.phone}
                 </p>
               )}
-              <p className="text-sm text-gray-500">Pickup: {customer?.pickupTime || "20"} min me</p>
+              <p className="text-sm text-gray-500">Pickup: in {customer?.pickupTime || "20"} min</p>
             </>
           ) : mode === "delivery" ? (
             <>
@@ -732,9 +728,9 @@ function OrderCard({
         >
           <Timer className="h-6 w-6" />
           {countdownMs <= 0
-            ? "TIME UP — late ho gaya!"
+            ? "TIME UP — it is late!"
             : countdownMs < 60000
-              ? `${formatRemaining(countdownMs)} baki — JALDI KARO!`
+              ? `${formatRemaining(countdownMs)} left — HURRY UP!`
               : `${formatRemaining(countdownMs)} baki`}
         </div>
       )}
@@ -790,10 +786,10 @@ type ServiceType = "water" | "bill" | "clean" | "come";
 type ServiceRequest = { id: number | string; table: number; type: ServiceType; time: string };
 const SERVICE_KEY = "abusum_service_requests";
 const SERVICE_LABELS: Record<ServiceType, string> = {
-  water: "Pani chahiye",
-  bill: "Bill chahiye",
-  clean: "Table saaf karo",
-  come: "Waiter ko bulao",
+  water: "Need Water",
+  bill: "Need Bill",
+  clean: "Clean Table",
+  come: "Call Waiter",
 };
 
 function readServiceRequests(): ServiceRequest[] {
@@ -994,10 +990,10 @@ export default function KitchenPage() {
   const alertNewOrder = (table: number, mode: OrderMode) => {
     showToast(
       mode === "takeaway"
-        ? "Naya order aaya — Takeaway"
+        ? "New order — Takeaway"
         : mode === "delivery"
-          ? "Naya order aaya — Delivery"
-          : `Naya order aaya — Table ${table}`,
+          ? "New order — Delivery"
+          : `New order — Table ${table}`,
       "order"
     );
     if (!soundOnRef.current) return;
@@ -1100,12 +1096,12 @@ export default function KitchenPage() {
             const fmode: OrderMode = first.mode === "takeaway" || first.mode === "delivery" ? first.mode : "dine-in";
             showToast(
               fresh.length > 1
-                ? `${fresh.length} naye orders aaye`
+                ? `${fresh.length} new orders arrived`
                 : fmode === "takeaway"
-                  ? "Naya order aaya — Takeaway"
+                  ? "New order — Takeaway"
                   : fmode === "delivery"
-                    ? "Naya order aaya — Delivery"
-                    : `Naya order aaya — Table ${first.table_number ?? 5}`,
+                    ? "New order — Delivery"
+                    : `New order — Table ${first.table_number ?? 5}`,
               "order"
             );
             if (soundOnRef.current) {
@@ -1368,7 +1364,7 @@ export default function KitchenPage() {
       ? "Takeaway order"
       : view.mode === "delivery"
         ? "Delivery order"
-        : `Table ${view.table} ka order`;
+        : `Table ${view.table} order`;
 
   // ---- 5 minute se zyada ho gaya? Laal chip + upar laal banner (har order ke liye) ----
   const overdue: string[] = [];
@@ -1381,7 +1377,7 @@ export default function KitchenPage() {
   // ---- "X min ago" — order kab aaya tha ----
   const timeFor = (createdAt: number) => {
     const mins = Math.floor((Date.now() - createdAt) / 60000);
-    return mins < 1 ? "Abhi aaya — just now" : `${mins} min ago`;
+    return mins < 1 ? "Just now" : `${mins} min ago`;
   };
 
   return (
@@ -1401,7 +1397,7 @@ export default function KitchenPage() {
               }`}
             >
               {soundOn ? <Volume2 className="h-5 w-5" /> : <VolumeX className="h-5 w-5" />}
-              Awaz: {soundOn ? "On" : "Off"}
+              Sound: {soundOn ? "On" : "Off"}
             </button>
             {/* ---- Sound ready? — pehle order ki awaz ke liye page par aik dafa click zaroori ---- */}
             <p
@@ -1410,31 +1406,31 @@ export default function KitchenPage() {
               }`}
               title={
                 audioReady
-                  ? "Awaz tayyar hai — naye order par beep + bolna aayega"
-                  : "Pehle order ki awaz ke liye page par kahin bhi aik dafa click karo"
+                  ? "Sound is ready — new orders will beep and speak"
+                  : "Click anywhere on the page once to turn on order sound"
               }
             >
-              {audioReady ? "Sound: Ready" : "Sound: Click karo"}
+              {audioReady ? "Sound: Ready" : "Sound: Click to turn on"}
             </p>
-            {/* ---- Test Awaz — beep + bolna abhi check karo ---- */}
+            {/* ---- Test Voice — beep + bolna abhi check karo ---- */}
             <button
               onClick={() => {
                 // Beep speakOrder ke andar queue me bajti hai (double beep nahi)
                 speakOrder(newestView ? newestView.table : 5, newestView ? newestView.mode : "dine-in");
               }}
               className="flex items-center gap-2 rounded-full bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
-              title="Awaz check karo — beep bajegi aur order bol kar batayegi"
+              title="Check the sound — it will beep and speak the order"
             >
-              <Volume2 className="h-5 w-5" /> Test Awaz
+              <Volume2 className="h-5 w-5" /> Test Voice
             </button>
             {/* ---- Clear — SAB live orders khatam karo (test saaf se shuru karne ke liye) ---- */}
             <button
               onClick={() => {
                 clearAllLiveOrders();
-                showToast("Sab live orders clear kar diye", "order");
+                showToast("All live orders cleared", "order");
               }}
               className="flex items-center gap-2 rounded-full bg-gray-800 px-4 py-2 text-sm font-semibold text-gray-300 hover:bg-gray-700"
-              title="Sab live orders khatam karo — naya test saaf se shuru karo"
+              title="Clear all live orders — start a fresh test"
             >
               <Trash2 className="h-5 w-5" /> Clear
             </button>
@@ -1443,14 +1439,14 @@ export default function KitchenPage() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
                 <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-green-500" />
               </span>
-              LIVE · {liveViews.length > 0 ? `${liveViews.length} order${liveViews.length > 1 ? "s" : ""}` : "Koi order nahi"}
+              LIVE · {liveViews.length > 0 ? `${liveViews.length} order${liveViews.length > 1 ? "s" : ""}` : "No orders"}
             </p>
             {/* ---- Requests — Pani / Bill / Table saaf, aik button me (number ke sath) ---- */}
             <div className="relative">
               <button
                 onClick={() => setShowRequests((v) => !v)}
                 className="relative flex items-center gap-2 rounded-full bg-amber-800 px-4 py-2 text-sm font-semibold text-white hover:bg-amber-900"
-                title="Customer ki requests — Pani, Bill, Table saaf"
+                title="Customer requests — Water, Bill, Clean Table"
               >
                 <BellRing className="h-5 w-5" /> Requests
                 {serviceRequests.length > 0 && (
@@ -1472,7 +1468,7 @@ export default function KitchenPage() {
                   </div>
                   {serviceRequests.length === 0 ? (
                     <p className="rounded-xl bg-gray-50 p-4 text-center text-sm font-semibold text-gray-500">
-                      Koi request nahi hai.
+                      No requests yet.
                     </p>
                   ) : (
                     <div className="max-h-80 space-y-2 overflow-y-auto">
@@ -1504,7 +1500,7 @@ export default function KitchenPage() {
                             onClick={() => doneServiceRequest(r.id)}
                             className="flex shrink-0 items-center gap-1 rounded-full bg-green-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-green-700"
                           >
-                            <Check className="h-4 w-4" /> Ho gaya
+                            <Check className="h-4 w-4" /> Done
                           </button>
                         </div>
                       ))}
@@ -1544,7 +1540,7 @@ export default function KitchenPage() {
             <button
               onClick={() => setToast(null)}
               className="shrink-0 rounded-full bg-white/20 px-3 py-1 text-sm font-bold hover:bg-white/30"
-              aria-label="Band karo"
+              aria-label="Close"
             >
               ✕
             </button>
@@ -1560,7 +1556,7 @@ export default function KitchenPage() {
                 className="flex items-center gap-2 rounded-2xl bg-red-600 px-5 py-3 text-base font-bold text-white shadow-md"
               >
                 <AlertTriangle className="h-5 w-5 shrink-0" />
-                {label} 5 minute se zyada ho gaya!
+                {label} — more than 5 minutes!
               </p>
             ))}
           </div>
@@ -1573,14 +1569,14 @@ export default function KitchenPage() {
               <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-green-500 opacity-75" />
               <span className="relative inline-flex h-3 w-3 rounded-full bg-green-500" />
             </span>
-            LIVE — Customer ke orders
+            LIVE — Customer orders
             {liveViews.length > 0 && (
               <span className="rounded-full bg-amber-800 px-3 py-0.5 text-sm font-extrabold text-white">
                 {liveViews.length}
               </span>
             )}
           </p>
-          <p className="mb-3 text-sm font-semibold text-gray-500">Aaj serve hue: {servedToday} orders</p>
+          <p className="mb-3 text-sm font-semibold text-gray-500">Served today: {servedToday} orders</p>
           {liveViews.length > 0 ? (
             <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
               {liveViews.map((view) =>
@@ -1608,19 +1604,19 @@ export default function KitchenPage() {
                       ))}
                     </ul>
                     <p className="mt-3 text-sm font-semibold text-red-700">
-                      Customer ne cancel kiya (double / ghalat order) — ye order NAHI banana.
+                      Customer cancelled (double / wrong order) — do NOT make this order.
                     </p>
                     <button
                       onClick={() => removeView(view)}
                       className="mt-4 w-full rounded-full bg-red-600 px-4 py-3 text-base font-bold text-white"
                     >
-                      Remove Karo
+                      Remove
                     </button>
                   </div>
                 ) : (
                   <OrderCard
                     key={view.key}
-                    title="Customer ka order"
+                    title="Customer order"
                     table={view.table}
                     items={view.items}
                     time={timeFor(view.createdAt)}
@@ -1631,10 +1627,10 @@ export default function KitchenPage() {
                     note={
                       view.status === "served"
                         ? view.mode === "takeaway"
-                          ? "Picked Up — customer order le gaya. Record History me save ho gaya."
+                          ? "Picked Up — customer took the order. Record saved in History."
                           : view.mode === "delivery"
-                            ? "Delivered — order ghar par pahunch gaya. Record History me save ho gaya."
-                            : "Serve ho gaya — customer kha raha hai, ab Pay Bill karega. Record History me save ho gaya."
+                            ? "Delivered — order reached home. Record saved in History."
+                            : "Served — customer is eating, will pay from Pay Bill. Record saved in History."
                         : undefined
                     }
                     stations={stationsFor(view.items)}
@@ -1650,7 +1646,7 @@ export default function KitchenPage() {
           ) : (
             <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 text-center shadow-sm">
               <p className="text-lg font-semibold text-gray-500">
-                Koi live order nahi hai.
+                No live order yet.
               </p>
             </div>
           )}
@@ -1658,7 +1654,7 @@ export default function KitchenPage() {
 
         {/* ============ CHAT — table se baat karo (Supabase) ============ */}
         <div className="mt-6">
-          <p className="mb-4 text-lg font-extrabold">Table se Chat</p>
+          <p className="mb-4 text-lg font-extrabold">Table Chat</p>
           {/* Chat wali table chuno — live order ki table khud lag jati hai */}
           <div className="mb-3 flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (

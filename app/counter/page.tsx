@@ -91,25 +91,25 @@ function readBilling(): Billing {
 
 // ---- Counter se order ke liye wahi 8 menu items jo homepage/menu par hain — WAHI local photos ----
 const COUNTER_MENU = [
-  { id: 1, name: "Masala Chai", desc: "Adrak, elaichi, masala", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/653/48e0057bbc852aecabcd12a586d56653.jpg" },
-  { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
-  { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
-  { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
+  { id: 1, name: "Masala Chai", desc: "Ginger, cardamom, spices", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/653/48e0057bbc852aecabcd12a586d56653.jpg" },
+  { id: 2, name: "Cutting Chai", desc: "Mumbai style, small glass, strong", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
+  { id: 3, name: "Doodh Patti", desc: "Milk, tea leaves, cardamom", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
+  { id: 4, name: "Adrak Chai", desc: "With ginger, served hot", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
+  { id: 5, name: "Elaichi Chai", desc: "Cardamom, milk", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
-  { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
+  { id: 7, name: "Kulhad Chai", desc: "In a clay kulhad, desi style", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
-  { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
-  { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
+  { id: 11, name: "Americano", desc: "Espresso + hot water", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 12, name: "Cappuccino", desc: "Espresso, milk foam", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
+  { id: 13, name: "Latte", desc: "Smooth coffee, extra milk", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
-  { id: 15, name: "Cold Brew", desc: "Thanda, slow brewed", price: 170, img: "https://framerusercontent.com/images/GQKNRA17lkOOZIG3jBdId1K7Y.jpg?width=1080&height=1440" },
-  { id: 16, name: "Cold Coffee", desc: "Thanda, baraf, coffee", price: 140, img: "https://b.zmtcdn.com/data/dish_photos/ea2/ae84da03033e92a22fe88382c137dea2.jpeg" },
-  { id: 17, name: "Iced Latte", desc: "Thanda doodh, espresso, baraf", price: 160, img: "https://i.pinimg.com/originals/52/ff/42/52ff42ec9549f5725cf0d02f8f40753b.jpg" },
-  { id: 18, name: "Iced Tea", desc: "Nimbu, baraf, chai", price: 90, img: "https://i.pinimg.com/originals/4f/69/c4/4f69c40a7eb59760e73bb5539f1e4449.webp" },
-  { id: 19, name: "Bun Maska", desc: "Mumbai bun, makhan", price: 40, img: "https://curlytales.com/wp-content/uploads/2023/09/bun-muska.jpg" },
+  { id: 15, name: "Cold Brew", desc: "Cold, slow brewed", price: 170, img: "https://framerusercontent.com/images/GQKNRA17lkOOZIG3jBdId1K7Y.jpg?width=1080&height=1440" },
+  { id: 16, name: "Cold Coffee", desc: "Cold, ice, coffee", price: 140, img: "https://b.zmtcdn.com/data/dish_photos/ea2/ae84da03033e92a22fe88382c137dea2.jpeg" },
+  { id: 17, name: "Iced Latte", desc: "Cold milk, espresso, ice", price: 160, img: "https://i.pinimg.com/originals/52/ff/42/52ff42ec9549f5725cf0d02f8f40753b.jpg" },
+  { id: 18, name: "Iced Tea", desc: "Lemon, ice, tea", price: 90, img: "https://i.pinimg.com/originals/4f/69/c4/4f69c40a7eb59760e73bb5539f1e4449.webp" },
+  { id: 19, name: "Bun Maska", desc: "Mumbai bun, butter", price: 40, img: "https://curlytales.com/wp-content/uploads/2023/09/bun-muska.jpg" },
   { id: 20, name: "Samosa", desc: "Aloo samosa, chutney", price: 25, img: "https://www.spiceupthecurry.com/wp-content/uploads/2016/10/Samosa-recipe-1-1-720x1080.jpg" },
   { id: 21, name: "Cookies", desc: "Butter cookies, 2 pcs", price: 60, img: "https://i.pinimg.com/originals/41/83/43/418343979bd5b7692e60b45ff5f9c55d.png" },
   { id: 22, name: "Cake Slice", desc: "Chocolate cake, 1 slice", price: 100, img: "https://foodfornet.com/wp-content/uploads/A-slice-of-chocolate-cake-on-a-small-black-plate-800x534.jpg" },
@@ -285,10 +285,10 @@ type ServiceType = "water" | "bill" | "clean" | "come";
 type ServiceRequest = { id: number | string; table: number; type: ServiceType; time: string };
 const SERVICE_KEY = "abusum_service_requests";
 const SERVICE_LABELS: Record<ServiceType, string> = {
-  water: "Pani chahiye",
-  bill: "Bill chahiye",
-  clean: "Table saaf karo",
-  come: "Waiter ko bulao",
+  water: "Need Water",
+  bill: "Need Bill",
+  clean: "Clean Table",
+  come: "Call Waiter",
 };
 
 function readServiceRequests(): ServiceRequest[] {
@@ -422,7 +422,7 @@ export default function CounterPage() {
     }
   };
 
-  // ---- Counter se Order — table, items aur qty (DINE-IN) ----
+  // ---- Order from Counter — table, items aur qty (DINE-IN) ----
   const [counterTable, setCounterTable] = useState(1);
   const [counterQty, setCounterQty] = useState<Record<number, number>>({});
   const [counterMsg, setCounterMsg] = useState("");
@@ -431,18 +431,18 @@ export default function CounterPage() {
   const [chatTable, setChatTable] = useState(5);
   const [billSentMsg, setBillSentMsg] = useState("");
 
-  // Bill chat me bhejo — customer ki chat me bill card aa jayega (Xtrudeo jaisa)
+  // Send Bill to Chat — customer ki chat me bill card aa jayega (Xtrudeo jaisa)
   const sendBillToChat = async (t: TableInfo) => {
     const res = await sendChatMessage({
       tableNumber: t.n,
       sender: "staff",
       senderName: "Counter",
-      message: `Table ${t.n} ka bill tayyar hai — ₹ ${t.bill}`,
+      message: `Table ${t.n}, your bill is ready — ₹ ${t.bill}`,
       kind: "bill",
       billTotal: t.bill,
     });
-    if (res.ok) setBillSentMsg(`Bill Table ${t.n} ki chat me bhej diya!`);
-    else setBillSentMsg("Bill nahi bheja — Supabase connect nahi hai. Pehle .env.local me keys lagao.");
+    if (res.ok) setBillSentMsg(`Bill sent to Table ${t.n} chat!`);
+    else setBillSentMsg("Bill not sent — Supabase is not connected. Add the keys in .env.local first.");
   };
 
   const changeCounterQty = (id: number, delta: number) => {
@@ -461,7 +461,7 @@ export default function CounterPage() {
     0,
   );
 
-  // Order Karo — cart + table + status localStorage me save karo, order kitchen screen par aa jayega
+  // Place Order — cart + table + status localStorage me save karo, order kitchen screen par aa jayega
   // Counter se order hamesha DINE-IN hota hai — mode bhi dine-in save karo.
   const placeCounterOrder = () => {
     const items = COUNTER_MENU.filter((item) => (counterQty[item.id] || 0) > 0).map((item) => ({
@@ -471,7 +471,7 @@ export default function CounterPage() {
       img: item.img,
     }));
     if (items.length === 0) {
-      setCounterMsg("Pehle koi item select karo!");
+      setCounterMsg("Select an item first!");
       return;
     }
     try {
@@ -502,7 +502,7 @@ export default function CounterPage() {
       if (row) storeOrderId(row.id);
     })();
     setCounterQty({});
-    setCounterMsg("Order kitchen ko bhej diya!");
+    setCounterMsg("Order sent to the kitchen!");
   };
 
   // Verify dabao — order live orders me chala jata hai (kitchen ko bhej diya)
@@ -592,17 +592,17 @@ export default function CounterPage() {
         </div>
         {billing.pending > 0 && (
           <p className="mt-3 text-center text-sm font-bold text-amber-800">
-            Pending: ₹ {billing.pending.toLocaleString()} — payment baqi hai (dine-in, serve ke baad pay hota hai)
+            Pending: ₹ {billing.pending.toLocaleString()} — payment still due (dine-in, paid after serving)
           </p>
         )}
 
         {/* ============ LIVE ORDER — customer ka asli order (cart se) ============ */}
         <section className="mt-10">
           <h2 className="flex items-center gap-2 text-2xl font-bold">
-            <Clock className="h-7 w-7 text-amber-800" /> Live Order — Customer ka order
+            <Clock className="h-7 w-7 text-amber-800" /> Live Order — Customer order
           </h2>
           <p className="mt-1 text-gray-600">
-            Dine-in, Takeaway ya Delivery — jo bhi order aaye, yahan us ka mode + customer dikhega.
+            Dine-in, Takeaway or Delivery — every new order shows here with its mode + customer.
           </p>
           {customerOrder && customerStatus ? (
             <div className="mt-5 rounded-2xl border-2 border-amber-700 bg-white p-6 shadow-md">
@@ -617,7 +617,7 @@ export default function CounterPage() {
                         </p>
                       )}
                       <p className="text-sm text-gray-500">
-                        Pickup: {customerOrder.customer.pickupTime || "20"} min me · Counter par Order # dikhao
+                        Pickup: {customerOrder.customer.pickupTime || "20"} min · Show Order # at the counter
                       </p>
                     </>
                   ) : customerOrder.mode === "delivery" ? (
@@ -638,7 +638,7 @@ export default function CounterPage() {
                   ) : (
                     <>
                       <p className="text-2xl font-extrabold text-amber-800">Table {customerOrder.table}</p>
-                      <p className="text-sm text-gray-500">Dine-in — kha kar Pay Bill karega</p>
+                      <p className="text-sm text-gray-500">Dine-in — pays from Pay Bill after eating</p>
                     </>
                   )}
                 </div>
@@ -687,7 +687,7 @@ export default function CounterPage() {
           ) : (
             <div className="mt-5 rounded-2xl border-2 border-dashed border-gray-300 bg-white p-8 text-center shadow-sm">
               <p className="text-lg font-semibold text-gray-500">
-                Koi live order nahi hai — customer order karega to yahan dikhega.
+                No live order yet — when a customer orders, it will show here.
               </p>
             </div>
           )}
@@ -697,11 +697,11 @@ export default function CounterPage() {
         <div className="mt-10">
           <p className="mb-1 text-xl font-extrabold">Table Requests</p>
           <p className="mb-4 text-sm text-gray-500">
-            Customer ne table se Pani, Bill ya Table saaf karne ki request bheji hai — kar ke &quot;Ho gaya&quot; dabao.
+            The customer asked for water, bill, or table cleaning from the table — do it, then tap &quot;Done&quot;.
           </p>
           {serviceRequests.length === 0 ? (
             <div className="rounded-2xl border-2 border-dashed border-gray-300 bg-white p-6 text-center shadow-sm">
-              <p className="text-lg font-semibold text-gray-500">Koi request nahi hai.</p>
+              <p className="text-lg font-semibold text-gray-500">No requests yet.</p>
             </div>
           ) : (
             <div className="space-y-3">
@@ -728,7 +728,7 @@ export default function CounterPage() {
                     onClick={() => doneServiceRequest(r.id)}
                     className="flex shrink-0 items-center gap-1 rounded-full bg-green-600 px-5 py-2.5 font-bold text-white hover:bg-green-700"
                   >
-                    <Check className="h-5 w-5" /> Ho gaya
+                    <Check className="h-5 w-5" /> Done
                   </button>
                 </div>
               ))}
@@ -739,15 +739,15 @@ export default function CounterPage() {
         {/* ============ COUNTER SE ORDER ============ */}
         <section className="mt-10">
           <h2 className="flex items-center gap-2 text-2xl font-bold">
-            <ShoppingCart className="h-7 w-7 text-amber-800" /> Counter se Order
+            <ShoppingCart className="h-7 w-7 text-amber-800" /> Order from Counter
           </h2>
           <p className="mt-1 text-gray-600">
-            Customer counter par khara hai? Table select karo, items chuno, Order Karo dabao — order kitchen ko chala jayega.
+            Customer standing at the counter? Select the table, pick items, tap Place Order — the order goes to the kitchen.
           </p>
 
-          {/* Table select karo */}
+          {/* Select table */}
           <div className="mt-5 rounded-2xl bg-white p-5 shadow-md">
-            <p className="font-bold">Table select karo</p>
+            <p className="font-bold">Select table</p>
             <div className="mt-3 grid grid-cols-4 gap-3 sm:grid-cols-8">
               {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
                 <button
@@ -780,7 +780,7 @@ export default function CounterPage() {
                   <button
                     onClick={() => changeCounterQty(item.id, -1)}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-gray-100 font-bold text-gray-700 hover:bg-gray-200"
-                    aria-label={`${item.name} kam karo`}
+                    aria-label={`Less ${item.name}`}
                   >
                     <Minus className="h-5 w-5" />
                   </button>
@@ -788,7 +788,7 @@ export default function CounterPage() {
                   <button
                     onClick={() => changeCounterQty(item.id, 1)}
                     className="flex h-9 w-9 items-center justify-center rounded-full bg-amber-800 font-bold text-white hover:bg-amber-900"
-                    aria-label={`${item.name} zyada karo`}
+                    aria-label={`More ${item.name}`}
                   >
                     <Plus className="h-5 w-5" />
                   </button>
@@ -797,7 +797,7 @@ export default function CounterPage() {
             ))}
           </div>
 
-          {/* Total + Order Karo */}
+          {/* Total + Place Order */}
           <div className="mt-5 rounded-2xl bg-white p-5 shadow-md">
             <p className="flex justify-between text-lg font-bold">
               <span>Table {counterTable} — Total</span>
@@ -807,17 +807,17 @@ export default function CounterPage() {
               onClick={placeCounterOrder}
               className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-amber-800 px-6 py-3 font-bold text-white hover:bg-amber-900"
             >
-              <ShoppingCart className="h-5 w-5" /> Order Karo
+              <ShoppingCart className="h-5 w-5" /> Place Order
             </button>
             {counterMsg && (
               <p
                 className={`mt-4 flex items-center gap-2 rounded-2xl p-4 font-bold ${
-                  counterMsg === "Order kitchen ko bhej diya!"
+                  counterMsg === "Order sent to the kitchen!"
                     ? "bg-green-100 text-green-800"
                     : "bg-amber-100 text-amber-800"
                 }`}
               >
-                {counterMsg === "Order kitchen ko bhej diya!" && <CheckCircle2 className="h-6 w-6" />}
+                {counterMsg === "Order sent to the kitchen!" && <CheckCircle2 className="h-6 w-6" />}
                 {counterMsg}
               </p>
             )}
@@ -827,10 +827,10 @@ export default function CounterPage() {
         {/* ============ 2. PAYMENT VERIFY KARO ============ */}
         <section className="mt-10">
           <h2 className="flex items-center gap-2 text-2xl font-bold">
-            <ShieldCheck className="h-7 w-7 text-amber-800" /> Payment Verify Karo
+            <ShieldCheck className="h-7 w-7 text-amber-800" /> Verify Payment
           </h2>
           <p className="mt-1 text-gray-600">
-            Customer counter par screenshot dikhaye — dekho, phir Verify dabao, order kitchen ko chala jayega.
+            The customer shows the screenshot at the counter — check it, then tap Verify, and the order goes to the kitchen.
           </p>
 
           <div className="mt-5 space-y-4">
@@ -844,7 +844,7 @@ export default function CounterPage() {
                     {o.name} · <span className="font-semibold">{o.method}</span>
                   </p>
                   <p className="mt-1 flex items-center gap-2 text-sm text-gray-500">
-                    {methodIcon(o.method)} Screenshot counter par dikhaya jayega
+                    {methodIcon(o.method)} Screenshot will be shown at the counter
                   </p>
                 </div>
                 <div className="flex items-center gap-3">
@@ -852,13 +852,13 @@ export default function CounterPage() {
                   {o.method === "Cash on Table" ? (
                     <div className="flex flex-col items-end gap-1">
                       <span className="rounded-full bg-gray-100 px-3 py-1 text-xs font-bold text-gray-600">
-                        Cash — verify zaroori nahi
+                        Cash — no verify needed
                       </span>
                       <button
                         onClick={() => verify(o)}
                         className="flex items-center gap-2 rounded-full bg-green-600 px-5 py-2 font-bold text-white hover:bg-green-700"
                       >
-                        <Check className="h-5 w-5" /> Serve karo
+                        <Check className="h-5 w-5" /> Serve
                       </button>
                     </div>
                   ) : (
@@ -874,14 +874,14 @@ export default function CounterPage() {
             ))}
             {pending.length === 0 && (
               <p className="rounded-2xl bg-white p-6 text-center text-gray-500 shadow-md">
-                Koi payment verify karne ke liye nahi hai — naya order aate hi yahan dikhega.
+                No payment to verify yet — a new order will show here right away.
               </p>
             )}
             {verifiedIds.length > 0 && (
               <div className="rounded-2xl bg-green-100 p-4 font-bold text-green-800">
                 <p className="flex items-center gap-2">
                   <CheckCircle2 className="h-6 w-6" />
-                  Verified — {verifiedIds.map((id) => `Order #${id}`).join(", ")} kitchen ko bhej diya.
+                  Verified — {verifiedIds.map((id) => `Order #${id}`).join(", ")} sent to the kitchen.
                 </p>
               </div>
             )}
@@ -941,7 +941,7 @@ export default function CounterPage() {
             ))}
             {live.length === 0 && (
               <p className="rounded-2xl bg-white p-6 text-center text-gray-500 shadow-md md:col-span-2 lg:col-span-3">
-                Koi live order nahi hai.
+                No live order yet.
               </p>
             )}
           </div>
@@ -952,7 +952,7 @@ export default function CounterPage() {
           <h2 className="flex items-center gap-2 text-2xl font-bold">
             <Users className="h-7 w-7 text-amber-800" /> Tables
           </h2>
-          <p className="mt-1 text-gray-600">Occupied table par click karo — bill neeche dikhega.</p>
+          <p className="mt-1 text-gray-600">Click an occupied table — the bill will show below.</p>
           <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {TABLES.map((t) => (
               <button
@@ -1013,12 +1013,12 @@ export default function CounterPage() {
               >
                 <Printer className="h-5 w-5" /> Print Bill
               </button>
-              {/* Bill chat me bhejo — customer ki chat me bill card aa jayega */}
+              {/* Send Bill to Chat — customer ki chat me bill card aa jayega */}
               <button
                 onClick={() => sendBillToChat(selectedTable)}
                 className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-green-600 px-6 py-3 font-bold text-white hover:bg-green-700"
               >
-                <Send className="h-5 w-5" /> Bill chat me bhejo
+                <Send className="h-5 w-5" /> Send Bill to Chat
               </button>
               {billSentMsg && (
                 <p className="mt-3 rounded-xl bg-green-100 p-3 text-center text-sm font-bold text-green-700">
@@ -1035,8 +1035,8 @@ export default function CounterPage() {
             <MessageCircle className="h-7 w-7 text-amber-800" /> Table Chat
           </h2>
           <p className="mt-1 text-gray-600">
-            Kisi table ke customer se baat karo — table chuno, message likho. Bill upar
-            wale bill card se &quot;Bill chat me bhejo&quot; se bhejte hain.
+            Talk to a table customer — pick the table, write a message. Send the bill from the
+            bill card above with &quot;Send Bill to Chat&quot;.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
@@ -1058,9 +1058,9 @@ export default function CounterPage() {
 
         {/* ============ DEMO NOTE ============ */}
         <p className="mt-10 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-          Demo note: abhi orders aur billing sample hain. Supabase lagne ke baad asli
-          orders, payment aur billing yahan live aayenge — counter verify karega to
-          kitchen aur customer dono ko live dikhega.
+          Demo note: orders and billing are samples for now. After Supabase is connected, real
+          orders, payments and billing will show live here — when the counter verifies,
+          both kitchen and customer see it live.
         </p>
       </main>
     </div>

@@ -57,7 +57,7 @@ export default function StaffPage() {
   };
 
   if (!loaded) {
-    return <p className="p-8 text-center font-bold">Khul raha hai...</p>;
+    return <p className="p-8 text-center font-bold">Opening...</p>;
   }
 
   // ---- Login nahi hai — pehle login karo ----
@@ -69,12 +69,12 @@ export default function StaffPage() {
             <ShieldCheck className="h-8 w-8 text-amber-800" />
           </span>
           <h1 className="mt-4 text-2xl font-extrabold">Staff Dashboard</h1>
-          <p className="mt-2 text-gray-600">Dashboard dekhne ke liye pehle staff login karo.</p>
+          <p className="mt-2 text-gray-600">Login as staff first to see the dashboard.</p>
           <Link
             href="/staff/login"
             className="mt-6 block rounded-full bg-amber-800 px-6 py-3 font-bold text-white hover:bg-amber-900"
           >
-            Login Karo
+            Login
           </Link>
         </div>
       </div>
@@ -110,10 +110,10 @@ export default function StaffPage() {
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <p className="text-lg font-bold">
-          Salam, {staffName || ROLE_LABEL[role]}! Aap ka role: {ROLE_LABEL[role]}
+          Hello, {staffName || ROLE_LABEL[role]}! Your role: {ROLE_LABEL[role]}
         </p>
         <p className="mt-1 text-sm text-gray-500">
-          Neeche sirf wohi sections hain jo aap ke role ko milte hain.
+          Below are only the sections for your role.
         </p>
 
         {/* ============ ROLE SECTIONS ============ */}
@@ -123,7 +123,7 @@ export default function StaffPage() {
               <ChefHat className="h-8 w-8 text-amber-800" />
               <p className="mt-3 text-xl font-bold">Orders — Kitchen</p>
               <p className="mt-1 text-sm text-gray-500">
-                Naye orders, Preparing / Ready / Serve — kitchen display kholo.
+                New orders, Preparing / Ready / Serve — open the kitchen display.
               </p>
             </Link>
           )}
@@ -132,7 +132,7 @@ export default function StaffPage() {
               <Users className="h-8 w-8 text-amber-800" />
               <p className="mt-3 text-xl font-bold">Tables</p>
               <p className="mt-1 text-sm text-gray-500">
-                8 tables — kaun si free hai, kis ka bill kitna hai.
+                8 tables — which is free, and each bill amount.
               </p>
             </Link>
           )}
@@ -141,7 +141,7 @@ export default function StaffPage() {
               <Receipt className="h-8 w-8 text-amber-800" />
               <p className="mt-3 text-xl font-bold">Billing</p>
               <p className="mt-1 text-sm text-gray-500">
-                Payment verify karo, aaj ki billing dekho — counter kholo.
+                Verify payments, see today billing — open the counter.
               </p>
             </Link>
           )}
@@ -150,7 +150,7 @@ export default function StaffPage() {
               <TrendingUp className="h-8 w-8 text-amber-800" />
               <p className="mt-3 text-xl font-bold">Owner Dashboard</p>
               <p className="mt-1 text-sm text-gray-500">
-                Sales, orders, best seller — poora hisaab.
+                Sales, orders, best seller — full account.
               </p>
             </Link>
           )}
@@ -159,10 +159,10 @@ export default function StaffPage() {
         {/* ============ CHAT — sab roles ko milta hai ============ */}
         <div className="mt-10">
           <h2 className="flex items-center gap-2 text-2xl font-bold">
-            <MessageCircle className="h-7 w-7 text-amber-800" /> Table se Chat
+            <MessageCircle className="h-7 w-7 text-amber-800" /> Table Chat
           </h2>
           <p className="mt-1 text-gray-600">
-            Customer chat karega to yahan dikhega — table chuno, jawab do.
+            When a customer chats, it shows here — pick the table and reply.
           </p>
           <div className="mt-4 flex flex-wrap gap-2">
             {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (

@@ -74,25 +74,25 @@ function distanceInMeters(lat1: number, lng1: number, lat2: number, lng2: number
 // ---- Wahi 8 menu items jo menu page par hain — WAHI local photos ----
 // Har item ki aik hi photo har page par — menu, cart, payment, track, kitchen.
 const MENU = [
-  { id: 1, name: "Masala Chai", desc: "Adrak, elaichi, masala", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/653/48e0057bbc852aecabcd12a586d56653.jpg" },
-  { id: 2, name: "Cutting Chai", desc: "Mumbai style, chhota glass, kadak", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
-  { id: 3, name: "Doodh Patti", desc: "Doodh, patti, elaichi", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
-  { id: 4, name: "Adrak Chai", desc: "Adrak wali, garam", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
-  { id: 5, name: "Elaichi Chai", desc: "Elaichi, doodh", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
+  { id: 1, name: "Masala Chai", desc: "Ginger, cardamom, spices", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/653/48e0057bbc852aecabcd12a586d56653.jpg" },
+  { id: 2, name: "Cutting Chai", desc: "Mumbai style, small glass, strong", price: 20, img: "https://b.zmtcdn.com/data/dish_photos/abb/d863b3d6e411d0b152f52dcc3f01cabb.jpg" },
+  { id: 3, name: "Doodh Patti", desc: "Milk, tea leaves, cardamom", price: 50, img: "https://deliciouscurryhouse.us/wp-content/uploads/2025/02/India-Tea-or-Masala-Chai.webp" },
+  { id: 4, name: "Adrak Chai", desc: "With ginger, served hot", price: 45, img: "https://ikneadtoeat.com/wp-content/uploads/2019/01/Masala-Chai-Recipe-1.jpg" },
+  { id: 5, name: "Elaichi Chai", desc: "Cardamom, milk", price: 50, img: "https://b.zmtcdn.com/data/dish_photos/c72/13cda56c653a5865ec6c8a97345afc72.jpeg" },
   { id: 6, name: "Kashmiri Chai", desc: "Pink chai, badam, pista", price: 120, img: "https://tasticon.com/wp-content/uploads/2025/07/Kashmiri_Pink_Chai_Noon_Tea_1-819x1024.webp" },
-  { id: 7, name: "Kulhad Chai", desc: "Mitti ke kulhad me, desi", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
+  { id: 7, name: "Kulhad Chai", desc: "In a clay kulhad, desi style", price: 40, img: "https://b.zmtcdn.com/data/dish_photos/0a2/c3e6b7db3fa374262a8410d035e2f0a2.jpeg" },
   { id: 8, name: "Green Tea", desc: "Sabz chai, shehed", price: 60, img: "https://awhimsyplate.com/wp-content/uploads/2025/11/C5P5featureimage_compressed.webp" },
   { id: 9, name: "Filter Coffee", desc: "South Indian, davara-tumbler", price: 50, img: "https://images.slurrp.com/webstories/wp-content/uploads/2022/10/11122152/cropped-shutterstock_2180281265-1.jpg" },
   { id: 10, name: "Espresso", desc: "Strong coffee shot", price: 90, img: "https://zefiro-caffe.com/images/coffee/espresso.jpg" },
-  { id: 11, name: "Americano", desc: "Espresso + garam pani", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
-  { id: 12, name: "Cappuccino", desc: "Espresso, doodh ki jhaag", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
-  { id: 13, name: "Latte", desc: "Naram coffee, zyada doodh", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
+  { id: 11, name: "Americano", desc: "Espresso + hot water", price: 110, img: "https://d1w7312wesee68.cloudfront.net/57f9RbSEqSfa6DJ4xSWVnp4M5FGCjJyUhR7BiQFm6t8/resize:fit:720:720/plain/s3://toasttab/menu_service/restaurants/3857f75e-f527-43c5-a112-2ca982f22073/MenuItem/f41e258a-bb83-4ae6-ae02-d4f74d321581.png" },
+  { id: 12, name: "Cappuccino", desc: "Espresso, milk foam", price: 130, img: "https://b.zmtcdn.com/data/dish_photos/da7/260ff3eb5c5ccff29f48d8936148cda7.jpeg" },
+  { id: 13, name: "Latte", desc: "Smooth coffee, extra milk", price: 150, img: "https://10labottegadelcaffe.it/wp-content/uploads/2023/06/capuccino.jpg" },
   { id: 14, name: "Mocha", desc: "Coffee + chocolate", price: 160, img: "https://azulnube.web.app/images/products/cappuccino.jpg" },
-  { id: 15, name: "Cold Brew", desc: "Thanda, slow brewed", price: 170, img: "https://framerusercontent.com/images/GQKNRA17lkOOZIG3jBdId1K7Y.jpg?width=1080&height=1440" },
-  { id: 16, name: "Cold Coffee", desc: "Thanda, baraf, coffee", price: 140, img: "https://b.zmtcdn.com/data/dish_photos/ea2/ae84da03033e92a22fe88382c137dea2.jpeg" },
-  { id: 17, name: "Iced Latte", desc: "Thanda doodh, espresso, baraf", price: 160, img: "https://i.pinimg.com/originals/52/ff/42/52ff42ec9549f5725cf0d02f8f40753b.jpg" },
-  { id: 18, name: "Iced Tea", desc: "Nimbu, baraf, chai", price: 90, img: "https://i.pinimg.com/originals/4f/69/c4/4f69c40a7eb59760e73bb5539f1e4449.webp" },
-  { id: 19, name: "Bun Maska", desc: "Mumbai bun, makhan", price: 40, img: "https://curlytales.com/wp-content/uploads/2023/09/bun-muska.jpg" },
+  { id: 15, name: "Cold Brew", desc: "Cold, slow brewed", price: 170, img: "https://framerusercontent.com/images/GQKNRA17lkOOZIG3jBdId1K7Y.jpg?width=1080&height=1440" },
+  { id: 16, name: "Cold Coffee", desc: "Cold, ice, coffee", price: 140, img: "https://b.zmtcdn.com/data/dish_photos/ea2/ae84da03033e92a22fe88382c137dea2.jpeg" },
+  { id: 17, name: "Iced Latte", desc: "Cold milk, espresso, ice", price: 160, img: "https://i.pinimg.com/originals/52/ff/42/52ff42ec9549f5725cf0d02f8f40753b.jpg" },
+  { id: 18, name: "Iced Tea", desc: "Lemon, ice, tea", price: 90, img: "https://i.pinimg.com/originals/4f/69/c4/4f69c40a7eb59760e73bb5539f1e4449.webp" },
+  { id: 19, name: "Bun Maska", desc: "Mumbai bun, butter", price: 40, img: "https://curlytales.com/wp-content/uploads/2023/09/bun-muska.jpg" },
   { id: 20, name: "Samosa", desc: "Aloo samosa, chutney", price: 25, img: "https://www.spiceupthecurry.com/wp-content/uploads/2016/10/Samosa-recipe-1-1-720x1080.jpg" },
   { id: 21, name: "Cookies", desc: "Butter cookies, 2 pcs", price: 60, img: "https://i.pinimg.com/originals/41/83/43/418343979bd5b7692e60b45ff5f9c55d.png" },
   { id: 22, name: "Cake Slice", desc: "Chocolate cake, 1 slice", price: 100, img: "https://foodfornet.com/wp-content/uploads/A-slice-of-chocolate-cake-on-a-small-black-plate-800x534.jpg" },
@@ -572,7 +572,7 @@ function CartContent() {
                 </h2>
                 <p className="mt-1 text-sm text-gray-500">When will you pick up? Show Order # at the counter and take your order.</p>
                 <p className="mt-4 flex items-center gap-2 font-bold">
-                  <Clock className="h-5 w-5 text-amber-800" /> Kab lene aoge?
+                  <Clock className="h-5 w-5 text-amber-800" /> When will you pick up?
                 </p>
                 <div className="mt-2 flex gap-2">
                   {PICKUP_TIMES.map((t) => (
@@ -583,7 +583,7 @@ function CartContent() {
                         customer.pickupTime === t ? "bg-amber-800 text-white" : "bg-gray-100 hover:bg-amber-100"
                       }`}
                     >
-                      {t} min me
+                      In {t} min
                     </button>
                   ))}
                 </div>
@@ -667,7 +667,7 @@ function CartContent() {
                     </span>
                   </p>
                   {deliveryFee > 0 && (
-                    <p className="text-xs text-gray-500">₹ {FREE_DELIVERY_ABOVE} ya zyada ka order ho to delivery FREE hai.</p>
+                    <p className="text-xs text-gray-500">Orders of ₹ {FREE_DELIVERY_ABOVE} or more get FREE delivery.</p>
                   )}
                   <p className="flex justify-between border-t border-amber-200 pt-2 text-base font-bold">
                     <span>Total</span>

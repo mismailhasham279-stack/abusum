@@ -523,7 +523,7 @@ export default function ChessPage() {
     const row = await createChessGame(tableNum);
     setOnlineBusy(false);
     if (!row) {
-      setOnlineMsg("Supabase se connect nahi hua — pehle supabase-chess.sql chalao, phir dobara try karo.");
+      setOnlineMsg("Could not connect to Supabase — run supabase-chess.sql first, then try again.");
       return;
     }
     setOnline({ id: row.id, code: row.code, myColor: "w", oppTable: null, status: "waiting" });
@@ -544,7 +544,7 @@ export default function ChessPage() {
     if (onlineBusy) return;
     const code = joinCode.trim().toUpperCase();
     if (code.length !== 4) {
-      setOnlineMsg("Code 4 harf ka hota hai.");
+      setOnlineMsg("The code is 4 letters.");
       return;
     }
     setOnlineBusy(true);
@@ -552,23 +552,23 @@ export default function ChessPage() {
     const row = await fetchChessGameByCode(code);
     if (!row) {
       setOnlineBusy(false);
-      setOnlineMsg("Code nahi mila — code dobara check karo.");
+      setOnlineMsg("Code not found — check the code again.");
       return;
     }
     if (row.status !== "waiting") {
       setOnlineBusy(false);
-      setOnlineMsg("Ye game shuru ho chuki hai.");
+      setOnlineMsg("This game has already started.");
       return;
     }
     if (row.table_white === tableNum) {
       setOnlineBusy(false);
-      setOnlineMsg("Apni hi table ko join nahi kar sakte.");
+      setOnlineMsg("You cannot join your own table.");
       return;
     }
     const updated = await joinChessGame(row.id, tableNum);
     setOnlineBusy(false);
     if (!updated) {
-      setOnlineMsg("Join nahi hua — dobara try karo.");
+      setOnlineMsg("Could not join — try again.");
       return;
     }
     setOnline({ id: row.id, code: row.code, myColor: "b", oppTable: row.table_white, status: "playing" });
@@ -614,25 +614,25 @@ export default function ChessPage() {
 
   const getStatusText = (): string => {
     if (mode === "online" && onlineResult) {
-      if (onlineResult === "draw") return "Draw ho gaya.";
-      return onlineIWon ? "Aap jeet gaye! 10% off!" : `Table ${online?.oppTable} jeet gaya.`;
+      if (onlineResult === "draw") return "It is a draw.";
+      return onlineIWon ? "You won! 10% off!" : `Table ${online?.oppTable} won.`;
     }
     if (mode === "online") {
       if (isCheck)
-        return turn === online?.myColor ? "Check! Aap ka Badshah khatre me hai." : "Check! Dosri table khatre me hai.";
+        return turn === online?.myColor ? "Check! Your King is in danger." : "Check! The other table is in danger.";
       return turn === online?.myColor
-        ? "Aap ki baari"
-        : `Table ${online?.oppTable} ki baari — intezar karo`;
+        ? "Your turn"
+        : `Table ${online?.oppTable} turn — please wait`;
     }
     if (gameResult) {
-      if (gameResult === "checkmate-win") return "Checkmate — aap jeet gaye!";
-      if (gameResult === "checkmate-lose") return "Checkmate — AI jeet gaya.";
-      if (gameResult === "stalemate") return "Stalemate — draw ho gaya.";
-      return "Draw ho gaya.";
+      if (gameResult === "checkmate-win") return "Checkmate — you won!";
+      if (gameResult === "checkmate-lose") return "Checkmate — AI won.";
+      if (gameResult === "stalemate") return "Stalemate — it is a draw.";
+      return "It is a draw.";
     }
-    if (isCheck) return turn === "w" ? "Check! White khatre me hai." : "Check! Black khatre me hai.";
-    if (turn === "w") return "Aap ki baari — White";
-    return "AI ki baari — Black";
+    if (isCheck) return turn === "w" ? "Check! White is in danger." : "Check! Black is in danger.";
+    if (turn === "w") return "Your turn — White";
+    return "AI turn — Black";
   };
 
   // ---- Board direction — Online me Black apni taraf se dekhta hai ----
@@ -664,11 +664,11 @@ export default function ChessPage() {
                 <Swords className="h-8 w-8 text-amber-800" />
               </span>
               <h1 className="mt-4 text-3xl font-extrabold">Chess Championship</h1>
-              <p className="mt-1 text-gray-600">Order ka intezar — chess khelo.</p>
+              <p className="mt-1 text-gray-600">Waiting for your order — play chess.</p>
               <p className="mt-2 text-sm font-semibold text-gray-500">Table {tableNum}</p>
               {savedReward === 10 && (
                 <p className="mt-3 rounded-xl bg-green-100 p-3 font-bold text-green-700">
-                  Aap ka reward: 10% off — bill pay karte waqt lagega.
+                  Your reward: 10% off — it will apply when you pay the bill.
                 </p>
               )}
             </div>
@@ -709,7 +709,7 @@ export default function ChessPage() {
                 <Wifi className="h-6 w-6 sm:h-7 sm:w-7" />
                 <span>
                   <span className="block text-xl font-extrabold sm:text-2xl">Table vs Table — Online</span>
-                  <span className="block text-sm font-semibold text-amber-100">Dosri table se live khelo</span>
+                  <span className="block text-sm font-semibold text-amber-100">Play live with another table</span>
                 </span>
               </span>
               <ChevronRight className="h-6 w-6 shrink-0 text-amber-200" />
@@ -725,7 +725,7 @@ export default function ChessPage() {
                 <Wifi className="h-8 w-8 text-amber-800" />
               </span>
               <h1 className="mt-4 text-3xl font-extrabold">Table vs Table — Online</h1>
-              <p className="mt-1 text-gray-600">Dosri table se live khelo.</p>
+              <p className="mt-1 text-gray-600">Play live with another table.</p>
               <p className="mt-2 text-sm font-semibold text-gray-500">Table {tableNum}</p>
             </div>
 
@@ -745,11 +745,11 @@ export default function ChessPage() {
                   }}
                   className="mt-3 flex w-full touch-manipulation items-center justify-center gap-2 rounded-full border-2 border-amber-800 bg-white px-6 py-4 text-lg font-bold text-amber-800 hover:bg-amber-50"
                 >
-                  <Users className="h-6 w-6" /> Challenge join karo
+                  <Users className="h-6 w-6" /> Join a Challenge
                 </button>
                 <p className="mt-4 text-center text-sm text-gray-500">
-                  Challenge banao to code milega — wo code dosri table ko batao. Dono tables
-                  ka internet on hona chahiye, aur game ke doran page par rehna hai.
+                  Create a challenge to get a code — tell that code to the other table. Both tables
+                  need internet on, and stay on this page during the game.
                 </p>
               </>
             )}
@@ -757,20 +757,20 @@ export default function ChessPage() {
             {onlineView === "waiting" && online && (
               <>
                 <div className="mt-6 rounded-3xl bg-white p-6 text-center shadow-md">
-                  <p className="text-sm font-bold text-gray-600">Aap ka challenge code:</p>
+                  <p className="text-sm font-bold text-gray-600">Your challenge code:</p>
                   <p className="mt-2 text-5xl font-extrabold tracking-[0.3em] text-amber-800">{online.code}</p>
                   <p className="mt-4 rounded-xl bg-amber-50 p-3 text-sm font-semibold text-amber-900">
-                    Ye code dosri table ko batao — wo join karegi to game foran shuru hogi.
+                    Tell this code to the other table — when they join, the game starts right away.
                   </p>
                   <p className="mt-3 flex items-center justify-center gap-2 text-sm font-bold text-gray-600">
                     <span className="h-2.5 w-2.5 animate-pulse rounded-full bg-green-500" />
-                    Table {tableNum} · dosri table ka intezar...
+                    Table {tableNum} · waiting for the other table...
                   </p>
                   <button
                     onClick={cancelOnlineGame}
                     className="mt-5 w-full touch-manipulation rounded-full border-2 border-gray-200 px-6 py-3.5 font-bold text-gray-600 hover:bg-gray-50"
                   >
-                    Cancel karo
+                    Cancel
                   </button>
                 </div>
               </>
@@ -779,8 +779,8 @@ export default function ChessPage() {
             {onlineView === "join" && (
               <>
                 <div className="mt-6 rounded-3xl bg-white p-6 text-center shadow-md">
-                  <h2 className="text-xl font-bold">Challenge join karo</h2>
-                  <p className="mt-1 text-sm text-gray-500">Dosri table ne code diya hai? Yahan daalo.</p>
+                  <h2 className="text-xl font-bold">Join a Challenge</h2>
+                  <p className="mt-1 text-sm text-gray-500">Got a code from another table? Enter it here.</p>
                   <input
                     type="text"
                     value={joinCode}
@@ -800,7 +800,7 @@ export default function ChessPage() {
                         : "bg-amber-800 hover:bg-amber-900"
                     }`}
                   >
-                    Join karo
+                    Join
                   </button>
                   <button
                     onClick={() => {
@@ -839,10 +839,10 @@ export default function ChessPage() {
               </h1>
               <p className="mt-1 text-sm text-gray-600">
                 {mode === "online"
-                  ? `Table ${tableNum} vs Table ${online?.oppTable} · Aap ${
+                  ? `Table ${tableNum} vs Table ${online?.oppTable} · You are ${
                       online?.myColor === "w" ? "White" : "Black"
-                    } ho`
-                  : `Table ${tableNum} · Aap White ho · AI Black hai`}
+                    }`
+                  : `Table ${tableNum} · You are White · AI is Black`}
               </p>
               <p className={`mt-2 font-bold ${isCheck && !gameResult && !onlineResult ? "text-red-600" : "text-gray-700"}`}>
                 {getStatusText()}
@@ -870,10 +870,10 @@ export default function ChessPage() {
               <p className="text-xs font-bold text-gray-500">
                 {mode === "online"
                   ? online?.myColor === "w"
-                    ? "Aap"
+                    ? "You"
                     : `Table ${online?.oppTable}`
-                  : "Aap"}{" "}
-                ne pakri:{" "}
+                  : "You"}{" "}
+                captured:{" "}
                 <span className="text-lg leading-none">
                   {capturedByWhite.length > 0
                     ? capturedByWhite.map((t) => PIECE_SYMBOL[`b${t.toUpperCase()}`]).join(" ")
@@ -883,10 +883,10 @@ export default function ChessPage() {
               <p className="mt-1 text-xs font-bold text-gray-500">
                 {mode === "online"
                   ? online?.myColor === "b"
-                    ? "Aap"
+                    ? "You"
                     : `Table ${online?.oppTable}`
                   : "AI"}{" "}
-                ne pakri:{" "}
+                captured:{" "}
                 <span className="text-lg leading-none">
                   {capturedByBlack.length > 0
                     ? capturedByBlack.map((t) => PIECE_SYMBOL[`w${t.toUpperCase()}`]).join(" ")
@@ -991,22 +991,22 @@ export default function ChessPage() {
               >
                 {onlineResult === "draw" ? (
                   <>
-                    <p className="text-xl font-extrabold text-gray-700">Draw ho gaya!</p>
-                    <p className="mt-1 text-sm text-gray-600">Koi nahi jeeta — dobara khelo!</p>
+                    <p className="text-xl font-extrabold text-gray-700">It is a draw!</p>
+                    <p className="mt-1 text-sm text-gray-600">Nobody won — play again!</p>
                   </>
                 ) : onlineIWon ? (
                   <>
                     <p className="flex items-center justify-center gap-2 text-2xl font-extrabold text-green-700">
-                      <Sparkles className="h-7 w-7" /> Aap jeet gaye! 10% off lag gaya!
+                      <Sparkles className="h-7 w-7" /> You won! 10% off applied!
                     </p>
                     <p className="mt-1 text-sm text-green-700">
-                      Bill pay karte waqt 10% off lagega. Counter par ye screen dikhao.
+                      10% off will apply when you pay the bill. Show this screen at the counter.
                     </p>
                   </>
                 ) : (
                   <>
-                    <p className="text-xl font-extrabold text-red-700">Table {online?.oppTable} jeet gaya.</p>
-                    <p className="mt-1 text-sm text-red-700">Koi baat nahi — dobara khelo!</p>
+                    <p className="text-xl font-extrabold text-red-700">Table {online?.oppTable} won.</p>
+                    <p className="mt-1 text-sm text-red-700">No problem — play again!</p>
                   </>
                 )}
               </div>
@@ -1017,32 +1017,32 @@ export default function ChessPage() {
                     {rewardWon ? (
                       <>
                         <p className="flex items-center justify-center gap-2 text-2xl font-extrabold text-green-700">
-                          <Sparkles className="h-7 w-7" /> Congratulations! 10% off lag gaya!
+                          <Sparkles className="h-7 w-7" /> Congratulations! 10% off applied!
                         </p>
                         <p className="mt-1 text-sm text-green-700">
-                          Aap ne Advance AI ko hara diya — bill pay karte waqt 10% off lagega.
-                          Counter par ye screen dikhao.
+                          You beat the Advance AI — 10% off will apply when you pay the bill.
+                          Show this screen at the counter.
                         </p>
                       </>
                     ) : (
-                      <p className="text-xl font-extrabold text-green-700">Checkmate — aap jeet gaye!</p>
+                      <p className="text-xl font-extrabold text-green-700">Checkmate — you won!</p>
                     )}
                   </div>
                 )}
                 {gameResult === "checkmate-lose" && (
                   <div className="mt-4 rounded-3xl bg-red-50 p-5 text-center shadow-md">
                     <>
-                      <p className="text-xl font-extrabold text-red-700">Checkmate — AI jeet gaya.</p>
-                      <p className="mt-1 text-sm text-red-700">Koi baat nahi — dobara khelo!</p>
+                      <p className="text-xl font-extrabold text-red-700">Checkmate — AI won.</p>
+                      <p className="mt-1 text-sm text-red-700">No problem — play again!</p>
                     </>
                   </div>
                 )}
                 {(gameResult === "stalemate" || gameResult === "draw") && (
                   <div className="mt-4 rounded-3xl bg-gray-100 p-5 text-center shadow-md">
                     <p className="text-xl font-extrabold text-gray-700">
-                      {gameResult === "stalemate" ? "Stalemate — draw!" : "Draw ho gaya!"}
+                      {gameResult === "stalemate" ? "Stalemate — draw!" : "It is a draw!"}
                     </p>
-                    <p className="mt-1 text-sm text-gray-600">Koi nahi jeeta — dobara khelo!</p>
+                    <p className="mt-1 text-sm text-gray-600">Nobody won — play again!</p>
                   </div>
                 )}
               </>
@@ -1123,7 +1123,7 @@ export default function ChessPage() {
             href="/track"
             className="flex flex-1 items-center justify-center gap-2 rounded-full bg-amber-800 px-6 py-3 font-bold text-white hover:bg-amber-900"
           >
-            <Timer className="h-5 w-5" /> Order Track Karo
+            <Timer className="h-5 w-5" /> Track Order
           </Link>
           <Link
             href="/play"

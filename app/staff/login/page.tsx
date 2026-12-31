@@ -19,11 +19,11 @@ export default function StaffLoginPage() {
 
   const login = async () => {
     if (!name.trim() || pin.length !== 4) {
-      setError("Naam likho aur 4-digit PIN dalo.");
+      setError("Write your name and enter the 4-digit PIN.");
       return;
     }
     if (!isSupabaseConfigured || !supabase) {
-      setError("Supabase connect nahi hai — pehle project banao aur .env.local me keys lagao.");
+      setError("Supabase is not connected — create the project and add keys in .env.local first.");
       return;
     }
     setLoading(true);
@@ -36,7 +36,7 @@ export default function StaffLoginPage() {
       .maybeSingle();
     setLoading(false);
     if (dbError || !data) {
-      setError("Naam ya PIN ghalat hai — dobara try karo.");
+      setError("Name or PIN is wrong — try again.");
       return;
     }
     try {
@@ -62,23 +62,23 @@ export default function StaffLoginPage() {
         </span>
         <h1 className="mt-4 text-center text-2xl font-extrabold">Staff Login</h1>
         <p className="mt-1 text-center text-sm text-gray-500">
-          Apna naam aur 4-digit PIN dalo — role ke hisab se dashboard khulega.
+          Enter your name and 4-digit PIN — your dashboard will open for your role.
         </p>
 
         {!isSupabaseConfigured && (
           <p className="mt-4 rounded-2xl bg-amber-50 p-4 text-center text-sm font-bold text-amber-800">
-            Supabase connect nahi hai — pehle project banao, SQL chalao, .env.local me
-            URL + anon key lagao, phir dev server restart karo. Us ke baad login chalega.
+            Supabase is not connected — create the project, run the SQL, add the
+            URL + anon key in .env.local, then restart the dev server. Login will work after that.
           </p>
         )}
 
-        <label className="mt-6 block text-sm font-bold">Naam</label>
+        <label className="mt-6 block text-sm font-bold">Name</label>
         <div className="mt-1 flex items-center gap-2 rounded-2xl border-2 border-gray-200 px-4 py-3 focus-within:border-amber-800">
           <User className="h-5 w-5 shrink-0 text-gray-400" />
           <input
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="Jaise: Waiter"
+            placeholder="Like: Waiter"
             className="w-full outline-none"
           />
         </div>
@@ -103,7 +103,7 @@ export default function StaffLoginPage() {
           disabled={loading}
           className="mt-6 w-full rounded-full bg-amber-800 px-6 py-3 font-bold text-white hover:bg-amber-900 disabled:opacity-50"
         >
-          {loading ? "Check ho raha hai..." : "Login Karo"}
+          {loading ? "Checking..." : "Login"}
         </button>
 
         <p className="mt-4 text-center text-xs text-gray-500">

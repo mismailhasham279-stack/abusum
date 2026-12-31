@@ -252,17 +252,17 @@ function MenuContent() {
               {mode === "dine-in" ? (
                 <>
                   <p className="text-2xl font-extrabold">Table {table}</p>
-                  <p className="text-sm text-amber-100">Abusum Chai & Coffee · Scan karke order karo</p>
+                  <p className="text-sm text-amber-100">Abusum Chai & Coffee · Scan and order</p>
                 </>
               ) : mode === "takeaway" ? (
                 <>
                   <p className="text-2xl font-extrabold">Takeaway</p>
-                  <p className="text-sm text-amber-100">Khud le jao — counter se le lo</p>
+                  <p className="text-sm text-amber-100">Pick up yourself — from the counter</p>
                 </>
               ) : (
                 <>
                   <p className="text-2xl font-extrabold">Delivery</p>
-                  <p className="text-sm text-amber-100">Ghar par — address par pahunchega</p>
+                  <p className="text-sm text-amber-100">At home — delivered to your address</p>
                 </>
               )}
             </div>
@@ -353,8 +353,8 @@ function MenuContent() {
         {/* ============ NO RESULT ============ */}
         {filtered.length === 0 && (
           <div className="mt-10 rounded-3xl bg-amber-50 p-10 text-center">
-            <p className="text-xl font-bold">Kuch nahi mila</p>
-            <p className="mt-2 text-gray-600">Search ya category badal kar dobara dekho.</p>
+            <p className="text-xl font-bold">Nothing found</p>
+            <p className="mt-2 text-gray-600">Change the search or category and look again.</p>
           </div>
         )}
 
@@ -463,9 +463,9 @@ function MenuContent() {
         </div>
 
         <p className="mt-8 rounded-2xl bg-amber-50 p-4 text-center text-sm text-amber-900">
-          Demo note: cart ab browser me save hota hai — menu, cart aur payment page
-          aik hi asli cart dikhate hain. Supabase lagne ke baad cart, order aur
-          kitchen — sab aik saath live honge.
+          Demo note: the cart now saves in the browser — menu, cart and payment pages
+          show the same real cart. After Supabase is connected, cart, order and
+          kitchen will all be live together.
         </p>
       </main>
 
